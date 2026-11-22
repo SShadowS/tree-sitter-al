@@ -308,3 +308,16 @@ calling anything impossible. A limit that has been MEASURED and accepted by the 
 quadratic case, an over-acceptance alc would reject) is recorded as a numbered item in
 `docs/deferred-work.md` with its evidence and a fixture or gate that pins it. An item there is a
 decision, not a surrender, and it is where to look before concluding something is unexplored.
+
+## Kraken
+
+**Questions for the owner or another project (al-sem, ...) go as an owner request**:
+`kraken coord ask --to owner --kind other|resource|config --target <project-or-tool> "<ask>"` (300 chars;
+put the detail in a repo file and name it). A plain `kraken coord ask "<text>"` is a lane question that never
+reaches the owner. Check the answer with `kraken coord question <id>`.
+
+**How answers to your kraken requests are marked** (owner, 2026-11-23). kraken, the owner's coordinator, answers some requests itself on the owner's behalf:
+- `[kraken, from the mantra; owner may overrule] ...` is kraken's design call from `/coord/owner/design-mantra.md`. Act on it as settled. If the owner later overrules it, follow the owner.
+- `kraken: ...` or `Noted` is kraken's own work, such as a restart, an install or a relay. It is not an owner decision.
+- `Owner: ...` is the owner's own words.
+Secrets, money, pushes not covered by a standing yes, and new capability always go to the owner.
