@@ -321,3 +321,5 @@ reaches the owner. Check the answer with `kraken coord question <id>`.
 - `kraken: ...` or `Noted` is kraken's own work, such as a restart, an install or a relay. It is not an owner decision.
 - `Owner: ...` is the owner's own words.
 Secrets, money, pushes not covered by a standing yes, and new capability always go to the owner.
+
+**A timed run that overlaps a laptop suspend is VOID** (owner, 2026-12-01): a gate, perf `ab`, benchmark or test that hit a time limit overlapping a suspend in `/coord/host/sleep.jsonl` (UTC) is re-run, never scored, reported as a failure or filed as flaky/slow; on a time failure check that log first.
