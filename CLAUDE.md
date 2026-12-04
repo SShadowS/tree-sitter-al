@@ -311,10 +311,12 @@ decision, not a surrender, and it is where to look before concluding something i
 
 ## Kraken
 
-**Questions for the owner or another project (al-sem, ...) go as an owner request**:
-`kraken coord ask --to owner --kind other|resource|config --target <project-or-tool> "<ask>"` (300 chars;
-put the detail in a repo file and name it). A plain `kraken coord ask "<text>"` is a lane question that never
-reaches the owner. Check the answer with `kraken coord question <id>`.
+**Questions for the owner or another project (al-sem, ...), and infrastructure you cannot fix yourself, go as an
+owner request**: `kraken coord ask --to owner --kind <bc-restart|resource|network|config|access|other> [--target <x>]
+[--task <id>] "<what and why>"` (at most 300 chars; put the detail in a repo file and name it). A plain
+`kraken coord ask "<text>"` is a lane question that never reaches the owner. Keep the id it prints, check it with
+`kraken coord question <id>` at the start of each sweep (`answer` is null while open), and do not file it again:
+nothing notifies the agent of an answer, and `coord questions` / `coord overview` simply stop listing an answered one.
 
 **How answers to your kraken requests are marked** (owner, 2026-11-23). kraken, the owner's coordinator, answers some requests itself on the owner's behalf:
 - `[kraken, from the mantra; owner may overrule] ...` is kraken's design call from `/coord/owner/design-mantra.md`. Act on it as settled. If the owner later overrules it, follow the owner.
