@@ -24,23 +24,15 @@ Before starting, verify:
    name must be the file's own basename, which is exactly the comparison
    `validate-grammar.sh` makes.
 
-   **Both alternatives need the opening paren.** This search previously read
-   `MISSING\b` without it, while `ERROR` required `(ERROR\b`. Expected trees
-   write these as `(MISSING xyz)` and `(ERROR)`, so the bare form matched the
-   word anywhere on a line — a fixture *title* or a prose comment containing
-   "MISSING" failed the release. `validate-grammar.sh` Step 3 anchors its
-   equivalent search to line starts and was never affected, so the two gates
-   disagreed on what counts as a hit. Found by writing a fixture titled with
-   the bare word.
+   **Both alternatives need the opening paren**: expected trees write `(MISSING xyz)`
+   and `(ERROR)`, and a bare `MISSING\b` matches the word in a fixture title or comment.
 
    The exempt files are deliberate negatives — their ERROR nodes *are* the
    assertion. Any hit OUTSIDE them is a real problem. They are listed, each with
    its reason, in ONE file: `tools/deliberate-negatives.txt`. `validate-grammar.sh`
    Step 3 reads the same file (exact basename match) and so does
    `tools/has_error_sweep.py --corpus-fixtures`, so the gates cannot exempt
-   different sets. Until that file existed, this command and Step 3 each kept a
-   hand copy and the prose count here drifted from the list twice. Add a new
-   negative there, never here.
+   different sets. Add a new negative there, never here.
 4. Working directory is clean (no uncommitted grammar/scanner changes)
 5. `src/parser.c` is current: run `tree-sitter generate` and confirm no diff. CI fails otherwise, because `parser-test-action` regenerates and runs `git diff --exit-code`.
 
@@ -51,7 +43,7 @@ Update version in ALL THREE files (they must match):
 - `Cargo.toml` → `version = "X.Y.Z"`
 - `tree-sitter.json` → `"version": "X.Y.Z"`
 
-**CRITICAL: Also update lockfiles after version bump:**
+Then update the lockfiles (`npm ci` in CI fails on a stale `package-lock.json`):
 ```bash
 npm install --package-lock-only  # Regenerates package-lock.json
 cargo check                       # Updates Cargo.lock
@@ -181,10 +173,7 @@ finds nothing, which is exactly why this looks false:
     },
 ```
 
-`tree-sitter generate` reads it from `tree-sitter.json`. During the 4.0.1 release
-this checklist briefly claimed the opposite, on the strength of that empty grep;
-`check-wasm-fresh` caught it one step later by reporting the stamp stale. Order
-matters: bump → generate → wasm → stamp. Rebuilding the wasm before regenerating
+`tree-sitter generate` reads it from `tree-sitter.json`. Order matters: bump → generate → wasm → stamp. Rebuilding the wasm before regenerating
 produces a wasm for the previous patch version and a stamp that certifies it.
 
 ## Trusted publishing setup
