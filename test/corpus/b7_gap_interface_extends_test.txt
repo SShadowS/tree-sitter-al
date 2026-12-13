@@ -1,0 +1,82 @@
+========================================================================
+B7a REJECTED/over-accepts(syntax): interface-extends / holes-lead
+========================================================================
+interface IFoo
+{
+}
+
+interface IBaz
+{
+}
+
+interface IBar extends
+#if X
+,
+#endif
+IFoo , IBaz
+
+{
+}
+------------------------------------------------------------------------
+
+(source_file
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier))
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier))
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier)
+    (extends_keyword)
+    (preproc_conditional_extends
+      (preproc_if
+        (preproc_open)
+        condition: (identifier))
+      (preproc_endif
+        (preproc_close)))
+    extends_interface: (identifier)
+    extends_interface: (identifier)))
+
+========================================================================
+B7a REJECTED/over-accepts(syntax): interface-extends / holes-mid
+========================================================================
+interface IFoo
+{
+}
+
+interface IBaz
+{
+}
+
+interface IBar extends
+IFoo ,
+#if X
+,
+#endif
+IBaz
+
+{
+}
+------------------------------------------------------------------------
+
+(source_file
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier))
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier))
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier)
+    (extends_keyword)
+    extends_interface: (identifier)
+    (preproc_conditional_extends
+      (preproc_if
+        (preproc_open)
+        condition: (identifier))
+      (preproc_endif
+        (preproc_close)))
+    extends_interface: (identifier)))
