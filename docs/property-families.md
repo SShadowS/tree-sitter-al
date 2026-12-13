@@ -29,8 +29,10 @@ named; re-measure before quoting.
 - **Reserved-word sets, three contextual sets** — `reserved: { global: [], implementation_names:
   [...], relation_target_names: [...], code_names: [...] }` (tree-sitter ≥ 0.25). `global` is
   empty on purpose; `implementation_names` reserves `true`/`false` inside
-  `implementation_value`'s two names, which is what lets `prec.dynamic` favour the mapping
-  reading of `A = B` without stealing `Visible = HideActions = false;`. Two rules the docs do
+  `implementation_value`'s two names. Until IMPL-01 that is what let `prec.dynamic` favour the
+  mapping reading of `A = B` without stealing `Visible = HideActions = false;`; since the
+  Implementation names are keyed there is no comparison reading to compete with, both
+  `prec.dynamic`s are gone, and the set only keeps the booleans from being names. Two rules the docs do
   not state, both measured while fixing issue #20: an entry must be a rule **symbol**
   (`$._true_token`), not a fresh `kw()`; and a parse state takes the largest set among items
   whose **next step is `identifier` itself**, so the set must sit on a rule that names
@@ -82,11 +84,11 @@ property: $ => seq(
 **Adding new property support:** Most properties work automatically via the generic rule. Only
 add a dedicated rule if the property has syntax beyond `Name = Expression ;`.
 
-### Name-keyed properties: five families, and the scanner keys them
+### Name-keyed properties: seven families, and the scanner keys them
 
 `PROPERTY_NAME`'s lookahead reads the word once and emits a keyed token instead, falling back
 to `PROPERTY_NAME` where the parse state does not offer it (order: CalcFormula → ML →
-Namespaces → TableRelation → Link → generic → decline). `property` has one arm per family,
+Namespaces → TableRelation → Link → OptionMembers → Implementation → generic → decline). `property` has one arm per family,
 whose value has that family's grammar only.
 
 - **`CalcFormula`** → `CALC_FORMULA_PROPERTY_NAME`. Its value
@@ -120,6 +122,21 @@ whose value has that family's grammar only.
   is optional: an empty `DataItemLink` value is rejected only semantically (AL0171), so the
   parser accepts it; the same shared arm structurally over-accepts `RunPageLink = ;`, which
   alc rejects as syntax (AL0104/AL0107).
+- **`OptionMembers`** → `OPTION_MEMBERS_PROPERTY_NAME`, value `option_member_list` (B13,
+  deferred item 37).
+- **The three Implementation names** (`Implementation`, `DefaultImplementation`,
+  `UnknownValueImplementation`, whole words; `FooImplementation` stays generic) →
+  `IMPLEMENTATION_PROPERTY_NAME`, value `implementation_value_list` only (IMPL-01, deferred item
+  117.1). A one-pair `I = Impl` is also a complete comparison; while the list sat in the
+  generic value the tie went by `prec.dynamic`, which gave a single namespace-qualified pair
+  (`NsA."Dep Iface" = "Impl"`) to the comparison (2 production sites in BC28.1) and gave
+  `Visible = A = B;` to the list. Keyed, each name has one reading, and a bare name, a literal or
+  `I = 'x'` under it is an ERROR as in alc (AL0104/AL0107; probes
+  `tools/alc_probe/cases/impl-01/`). The empty value `Implementation = ;` is rejected only
+  semantically (AL0153), so it parses. In the B7a hosts that cannot carry the property (page
+  actions, layout, query, report, xmlport, controladdin, a var-section tail) alc rejects it
+  (AL0124, or AL0104/AL0107 in a var section; `host-*.al` probes), so those cells are `na` and
+  the family has no arm in `_property_whole_value_in_if`.
 
 Each keyed value may also be a whole-value `#if` whose arms are that family's list again, with
 the `;` after `#endif` or inside every arm (`preproc_conditional_property_value`). The rule for
