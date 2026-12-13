@@ -329,6 +329,14 @@ FIELD_INVARIANTS = [
     inv('preproc_split_part', 'body', False, set(), 'FIXED',
         "single shared body after #endif; absent when the braces are empty",
         types={'declaration_body'}, required=False),
+    # Issue #52: one name per head-form arm (one shared in the tail form); one
+    # attribute_arguments per arm (tail form after the name) or shared (head form).
+    inv('preproc_split_attribute', 'name', True, set(), 'FIXED',
+        "one name per #if/#elif/#else arm in the head form, one shared in the tail form",
+        types={'identifier'}, required=True),
+    inv('preproc_split_attribute', 'arguments', True, set(), 'FIXED',
+        "a `(args)` completing an attribute cut after its name, per arm or shared",
+        types={'attribute_arguments'}, required=False),
     inv('preproc_split_if_statement', 'then_branch', False, set(), 'FIXED',
         "single-node branch; ';' no longer inherits the field"),
     inv('preproc_split_if_statement', 'else_branch', False, set(), 'FIXED',

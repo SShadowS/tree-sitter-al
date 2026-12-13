@@ -1,0 +1,365 @@
+================================================================================
+Issue 52: tail form, the arguments and `)]` in the arms
+================================================================================
+codeunit 50100 "Sample"
+{
+    [IntegrationEvent(
+#if OLD
+    false, false)]
+#else
+    true, false)]
+#endif
+    procedure OnSample()
+    begin
+    end;
+
+    procedure Next()
+    begin
+    end;
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (codeunit_declaration
+    (codeunit_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (preproc_split_attribute
+        name: (identifier)
+        (preproc_if
+          (preproc_open)
+          condition: (identifier))
+        (attribute_argument_list
+          (boolean)
+          (boolean))
+        (preproc_else)
+        (attribute_argument_list
+          (boolean)
+          (boolean))
+        (preproc_endif
+          (preproc_close)))
+      (procedure
+        (procedure_keyword)
+        name: (identifier)
+        body: (code_block
+          (begin_keyword)
+          (end_keyword)))
+      (procedure
+        (procedure_keyword)
+        name: (identifier)
+        body: (code_block
+          (begin_keyword)
+          (end_keyword))))))
+
+================================================================================
+Issue 52: tail form, only the closing bracket in the arms
+================================================================================
+codeunit 50100 "Sample"
+{
+    [TryFunction
+#if OLD
+    ]
+#else
+    ]
+#endif
+    procedure Try()
+    begin
+    end;
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (codeunit_declaration
+    (codeunit_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (preproc_split_attribute
+        name: (identifier)
+        (preproc_if
+          (preproc_open)
+          condition: (identifier))
+        (preproc_else)
+        (preproc_endif
+          (preproc_close)))
+      (procedure
+        (procedure_keyword)
+        name: (identifier)
+        body: (code_block
+          (begin_keyword)
+          (end_keyword))))))
+
+================================================================================
+Issue 52: tail form, the whole argument list and `]` after the name in the arms
+================================================================================
+codeunit 50100 "Sample"
+{
+    [IntegrationEvent
+#if OLD
+    (false, false)]
+#elif NEW
+    (true, true)]
+#else
+    (true, false)]
+#endif
+    procedure OnSample()
+    begin
+    end;
+
+    procedure Next()
+    begin
+    end;
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (codeunit_declaration
+    (codeunit_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (preproc_split_attribute
+        name: (identifier)
+        (preproc_if
+          (preproc_open)
+          condition: (identifier))
+        arguments: (attribute_arguments
+          (attribute_argument_list
+            (boolean)
+            (boolean)))
+        (preproc_elif
+          condition: (identifier))
+        arguments: (attribute_arguments
+          (attribute_argument_list
+            (boolean)
+            (boolean)))
+        (preproc_else)
+        arguments: (attribute_arguments
+          (attribute_argument_list
+            (boolean)
+            (boolean)))
+        (preproc_endif
+          (preproc_close)))
+      (procedure
+        (procedure_keyword)
+        name: (identifier)
+        body: (code_block
+          (begin_keyword)
+          (end_keyword)))
+      (procedure
+        (procedure_keyword)
+        name: (identifier)
+        body: (code_block
+          (begin_keyword)
+          (end_keyword))))))
+
+================================================================================
+Issue 52: tail form, a shared argument before the cut
+================================================================================
+codeunit 50100 "Sample"
+{
+    [IntegrationEvent(false,
+#if OLD
+    false)]
+#elif NEW
+    true)]
+#else
+    false)]
+#endif
+    procedure OnSample()
+    begin
+    end;
+
+    procedure Next()
+    begin
+    end;
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (codeunit_declaration
+    (codeunit_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (preproc_split_attribute
+        name: (identifier)
+        (attribute_argument_list
+          (boolean))
+        (preproc_if
+          (preproc_open)
+          condition: (identifier))
+        (attribute_argument_list
+          (boolean))
+        (preproc_elif
+          condition: (identifier))
+        (attribute_argument_list
+          (boolean))
+        (preproc_else)
+        (attribute_argument_list
+          (boolean))
+        (preproc_endif
+          (preproc_close)))
+      (procedure
+        (procedure_keyword)
+        name: (identifier)
+        body: (code_block
+          (begin_keyword)
+          (end_keyword)))
+      (procedure
+        (procedure_keyword)
+        name: (identifier)
+        body: (code_block
+          (begin_keyword)
+          (end_keyword))))))
+
+================================================================================
+Issue 52: head form, the name and the first argument in the arms
+================================================================================
+codeunit 50100 "Sample"
+{
+#if OLD
+    [IntegrationEvent(false,
+#else
+    [IntegrationEvent(true,
+#endif
+    false)]
+    procedure OnSample()
+    begin
+    end;
+
+    procedure Next()
+    begin
+    end;
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (codeunit_declaration
+    (codeunit_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (preproc_split_attribute
+        (preproc_if
+          (preproc_open)
+          condition: (identifier))
+        name: (identifier)
+        (attribute_argument_list
+          (boolean))
+        (preproc_else)
+        name: (identifier)
+        (attribute_argument_list
+          (boolean))
+        (preproc_endif
+          (preproc_close))
+        (attribute_argument_list
+          (boolean)))
+      (procedure
+        (procedure_keyword)
+        name: (identifier)
+        body: (code_block
+          (begin_keyword)
+          (end_keyword)))
+      (procedure
+        (procedure_keyword)
+        name: (identifier)
+        body: (code_block
+          (begin_keyword)
+          (end_keyword))))))
+
+================================================================================
+Issue 52: head form, only `[Name(` in the arms
+================================================================================
+codeunit 50100 "Sample"
+{
+#if OLD
+    [BusinessEvent(
+#else
+    [IntegrationEvent(
+#endif
+    false, false)]
+    procedure OnSample()
+    begin
+    end;
+
+    procedure Next()
+    begin
+    end;
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (codeunit_declaration
+    (codeunit_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (preproc_split_attribute
+        (preproc_if
+          (preproc_open)
+          condition: (identifier))
+        name: (identifier)
+        (preproc_else)
+        name: (identifier)
+        (preproc_endif
+          (preproc_close))
+        (attribute_argument_list
+          (boolean)
+          (boolean)))
+      (procedure
+        (procedure_keyword)
+        name: (identifier)
+        body: (code_block
+          (begin_keyword)
+          (end_keyword)))
+      (procedure
+        (procedure_keyword)
+        name: (identifier)
+        body: (code_block
+          (begin_keyword)
+          (end_keyword))))))
+
+================================================================================
+Issue 52: head form, only `[Name` in the arms
+================================================================================
+codeunit 50100 "Sample"
+{
+#if OLD
+    [BusinessEvent
+#else
+    [IntegrationEvent
+#endif
+    (false, false)]
+    procedure OnSample()
+    begin
+    end;
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (codeunit_declaration
+    (codeunit_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (preproc_split_attribute
+        (preproc_if
+          (preproc_open)
+          condition: (identifier))
+        name: (identifier)
+        (preproc_else)
+        name: (identifier)
+        (preproc_endif
+          (preproc_close))
+        arguments: (attribute_arguments
+          (attribute_argument_list
+            (boolean)
+            (boolean))))
+      (procedure
+        (procedure_keyword)
+        name: (identifier)
+        body: (code_block
+          (begin_keyword)
+          (end_keyword))))))

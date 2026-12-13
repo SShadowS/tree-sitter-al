@@ -78,6 +78,7 @@ preproc_or_expression	directive	corpus:preproc_compound_conditions.txt#Preproces
 preproc_parenthesized_expression	directive	corpus:preproc_expression_parens_test.txt#Parenthesized preprocessor condition#0
 preproc_pragma_only	branch-container	corpus:pragma_if_between_field_header_and_body.txt#Pragma-only %23if/%23endif between field header and body (BC CLEANxx pattern)#0
 preproc_region	trivia	corpus:malformed_region_directive_test.txt#Correct region directive syntax#0
+preproc_split_attribute	assembler	corpus:issue52_split_attribute_test.txt#Issue 52: head form, the name and the first argument in the arms#0
 preproc_split_begin	token-alias	corpus:preproc_begin_end_named_test.txt#PRIORITY GUARD: begin immediately before %23endif stays preproc_split_begin#0
 preproc_split_block_close_after_endif	assembler	corpus:split_procedure_boundary_test.txt#An %23else branch ends the procedure and opens the next one#0
 preproc_split_block_end_in_else	assembler	corpus:split_procedure_boundary_test.txt#An %23else branch ends the procedure and opens the next one#0
