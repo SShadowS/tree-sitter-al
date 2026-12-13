@@ -4217,6 +4217,42 @@ The oracle does not lower the node (`register("preproc_split_attribute", "unsupp
 var sections); 2 and 3 are further arm shapes, each measured for states (the fix cost +291). No production file in
 BC.History has any of these shapes. **Owner:** unassigned.
 
+## 117. Namespace-qualified object names: what issues #47-#51 left (sites, a single Implementation pair, X:: without parentheses)
+
+**Established:** 2026-12-13 (alc 18.0.41, probes in `tools/alc_probe/cases/issue47-51/`, `--check` clean, 20 cases).
+Issues #47-#51 made a dotted object name one `qualified_name` after `X::` (`database_reference.table_name`), as a part
+or usercontrol `source`, and in a multi-pair `Implementation` / `DefaultImplementation` list; a part source may also be
+a page number. What is left:
+
+1. **A single qualified Implementation pair is a comparison.** `Implementation = KA."I" = "Impl";` parses as
+   `property_expression` (a comparison of member accesses), not `implementation_value`. Only the property name tells
+   it from `StyleExpr = Rec."Related Table ID" = SourceTableId;` (18 production lines of that shape in the four
+   corpora), so the dotted name carries `prec.dynamic(-2)` and the comparison wins a one-entry value. Pinned in
+   `test/corpus/issue47_qualified_implementation_test.txt`. No production file has a qualified Implementation pair.
+   **Fix shape:** key `Implementation`, `DefaultImplementation`, `UnknownValueImplementation` as a scanner property
+   family (the compiler's names, as `TableRelation`), which also ends the bare `Visible = A = B;` mapping reading.
+2. **A qualified Implementation name rooted at a keyword word** (`System.Foo."I" = System.Impl, ...`) ERRORs: the
+   first segment is a value-start head (`_implementation_head`), and adding `keyword_as_identifier` there (+25 states)
+   did not reach `System`, which lexes as `system_keyword` at a value start. Not probed with alc (the namespace would
+   need the System app's symbols).
+3. **`X::Name.Member` without parentheses.** alc accepts `Database::T.ToText` and `Database::KA.T.ToText`
+   (`xref-member-noparens.al`, Integer's `ToText`); the grammar reads the last segment as part of the name (a call
+   with parentheses is read right: the name fork dies at `(`). Only symbol lookup can tell. Pinned in
+   `test/corpus/issue48_50_qualified_object_reference_test.txt`; no production file has a member after `X::Name`.
+4. **Over-acceptance in a split part header.** `_part_header` (`preproc_split_part`, issue #44 F2) takes the union of
+   the four kinds' sources, so a chartpart or systempart arm accepts a qualified or numeric source, which alc rejects
+   (AL0104, `chartpart-qualified.al`, `chartpart-number.al`, `systempart-number.al`). The plain sections are exact.
+5. **Other sites that take an object name** (parsed on the branch, accepted by alc in `other-sites-qualified.al`):
+   - `SourceTable = KA.T;`, `TableNo = KA.T;`: a generic property, the value is a `member_expression`, not a
+     `qualified_name`.
+   - `RunObject = page KA.P;`: `object_reference_value` holds the segments as two bare unfielded identifiers.
+   - `Record KA.T`, `Codeunit KA.X`, `Enum KA.E`, `Interface KA.I` types: one `reference:` field per segment
+     (`record_type`'s form, issue #36's note), no `qualified_name` node.
+   - `I is KA.I` / `I as KA.I`: ERROR (item 101, `is-namespace-qualified-name-accepted.al`).
+   - `TableRelation = KA.T`, `implements KA.I`, `extends KA.T`: correct (`qualified_name`).
+
+**Owner:** unassigned.
+
 ## Longer-lived proposals, tracked separately
 
 - [`python-bindings-modernization.md`](python-bindings-modernization.md) — the
