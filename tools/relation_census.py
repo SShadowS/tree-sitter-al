@@ -23,6 +23,14 @@ from tools.query_coverage import loader  # noqa: E402
 
 RELATION_TYPES = {"table_relation_value", "preproc_conditional_table_relation",
                   "simple_table_relation", "qualified_name"}
+# A qualified_name is also an object name outside relations (issues #47-#51 put it under
+# database_reference, part sources and implementation pairs); one under any OTHER parent is still a finding.
+QUALIFIED_NAME_HOSTS = {"database_reference", "enumextension_declaration", "implementation_value",
+                        "implements_clause", "interface_declaration", "pageextension_declaration",
+                        "part_section", "permissionsetextension_declaration", "preproc_conditional_extends",
+                        "preproc_conditional_implements", "preproc_split_declaration", "preproc_split_part",
+                        "profileextension_declaration", "reportextension_declaration",
+                        "tableextension_declaration", "usercontrol_section"}
 D2_NAMES = {"autoformatexpression", "enabled", "styleexpr", "datacaptionexpression",
             "visible", "indentationcolumn", "editable", "showmandatory"}
 EXPR_DELEGATES = {"ParseTextExpressionPropertyValue", "ParseClientSideBooleanExpressionPropertyValue",
@@ -290,7 +298,8 @@ def check_tree(path: str, tree, src: bytes, *, target_check: bool | None = None,
             if rows is not None and (name == "tablerelation" or (name in D2_NAMES and v is not None and _dotted(v))):
                 rows.append((path, n.start_byte, n.end_byte, sha, name,
                              v.type if v is not None else "", ",".join(hosts)))
-        if t in RELATION_TYPES and _outside(n):
+        if (t in RELATION_TYPES and _outside(n)
+                and not (t == "qualified_name" and n.parent is not None and n.parent.type in QUALIFIED_NAME_HOSTS)):
             add("relation-outside", n, t)
         if t in LINK_TYPES and _link_owner(n) not in LINK_NAMES and _link_outermost(n):
             add("link-outside", n, t)
