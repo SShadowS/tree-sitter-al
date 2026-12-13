@@ -133,13 +133,13 @@ FIELD_INVARIANTS = [
     # implementation_value plus the `implementation_names` reserved set, which
     # keeps `Visible = HideActions = false;` a comparison. Both fields are one
     # name each; the type set is pinned so a widening (a boolean, say) fails
-    # here rather than in a consumer.
+    # here rather than in a consumer. Issue #47: a name may be namespace-qualified.
     inv('implementation_value', 'interface', False, set(), 'FIXED',
         'single-entry mapping now reaches implementation_value (issue #20)',
-        types={'identifier', 'quoted_identifier'}),
+        types={'identifier', 'quoted_identifier', 'qualified_name'}),
     inv('implementation_value', 'implementation', False, set(), 'FIXED',
         'single-entry mapping now reaches implementation_value (issue #20)',
-        types={'identifier', 'quoted_identifier'}),
+        types={'identifier', 'quoted_identifier', 'qualified_name'}),
 
     # case ... else body: field('body', repeat($._statement)) fielded EACH
     # statement in the repeat individually, so 'body' was multiple:true and

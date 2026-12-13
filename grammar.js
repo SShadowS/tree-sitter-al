@@ -1098,6 +1098,9 @@ module.exports = grammar({
     [$.database_reference, $._dotted_reference_name],
     [$._plain_name, $._identifier_or_quoted],
     [$._implementation_head, $._continuation_operand, $._plain_name],
+    // Issue #47: `Prop = A.B = ...` opens a member access or a qualified
+    // implementation_value interface (_dotted_implementation_name).
+    [$._implementation_head, $._postfix_operand],
     // [preproc_conditional_link_values, preproc_conditional_permissions] stood here
     // (a link value starting with `table` against `table X = RIMD`). Gone in B5b: a
     // link list is reachable only under a keyed link name, a permission list never is.
@@ -3463,10 +3466,34 @@ module.exports = grammar({
     // identifier is rejected, this fork dies, and only the comparison remains.
     // A member access or any other non-identifier right-hand side never
     // matched this rule to begin with. See the `reserved` block at the top.
+    //
+    // Issue #47: either name may be namespace-qualified (`NsA."Dep Iface" =
+    // "Impl"`), one qualified_name. Before, neither took a dotted name: a single
+    // qualified pair parsed only as a comparison of member accesses, and a list
+    // of two or more pairs was an ERROR at the comma. A dotted name carries
+    // prec.dynamic(-2) (_dotted_implementation_name), so a ONE-entry list still
+    // loses to the comparison, as `StyleExpr = Rec."Related Table ID" =
+    // SourceTableId;` must (18 production lines of that shape); in a list of
+    // two or more the comparison fork dies at the `,`. A single qualified
+    // `Implementation` pair therefore stays a comparison: deferred item 117.
     implementation_value: $ => prec.dynamic(1, seq(
-      field('interface', $._implementation_head),
+      field('interface', choice(
+        $._implementation_head,
+        alias($._dotted_implementation_name, $.qualified_name),
+      )),
       '=',
-      field('implementation', $._implementation_name)
+      field('implementation', choice(
+        $._implementation_name,
+        alias($._dotted_implementation_name, $.qualified_name),
+      )),
+    )),
+
+    // Issue #47: a dotted interface or codeunit name in implementation_value. The
+    // first segment is a value-start head (see _implementation_head), so a name
+    // rooted at a keyword word (`System.Foo.I`) is not covered: deferred item 117.
+    _dotted_implementation_name: $ => prec.dynamic(-2, seq(
+      $._implementation_head,
+      repeat1(seq('.', $._identifier_or_quoted)),
     )),
 
     // _identifier_or_quoted under the `implementation_names` reserved set.

@@ -1,0 +1,165 @@
+================================================================================
+Issue #47: Implementation and DefaultImplementation with two pairs and a qualified interface
+================================================================================
+namespace NsC;
+using NsB;
+
+enum 50101 "Kind" implements NsA."Dep Iface", "My Iface"
+{
+    DefaultImplementation = "My Iface" = "Impl", NsA."Dep Iface" = "Impl";
+
+    value(0; "A")
+    {
+        Implementation = NsA."Dep Iface" = "Impl", "My Iface" = "Impl";
+    }
+    value(1; "B")
+    {
+        Implementation = "My Iface" = NsC."Impl", NsA.Sub."Dep Iface" = NsC.Impl;
+    }
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (namespace_declaration
+    (namespace_keyword)
+    name: (namespace_name
+      (identifier)))
+  (using_statement
+    (using_keyword)
+    namespace: (namespace_name
+      (identifier)))
+  (enum_declaration
+    (enum_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (implements_clause
+      (implements_keyword)
+      interface: (qualified_name
+        (identifier)
+        (quoted_identifier))
+      interface: (quoted_identifier))
+    body: (declaration_body
+      (property
+        name: (property_name)
+        value: (implementation_value_list
+          (implementation_value
+            interface: (quoted_identifier)
+            implementation: (quoted_identifier))
+          (implementation_value
+            interface: (qualified_name
+              (identifier)
+              (quoted_identifier))
+            implementation: (quoted_identifier))))
+      (enum_value_declaration
+        (value_keyword)
+        value_id: (integer)
+        value_name: (quoted_identifier)
+        body: (declaration_body
+          (property
+            name: (property_name)
+            value: (implementation_value_list
+              (implementation_value
+                interface: (qualified_name
+                  (identifier)
+                  (quoted_identifier))
+                implementation: (quoted_identifier))
+              (implementation_value
+                interface: (quoted_identifier)
+                implementation: (quoted_identifier))))))
+      (enum_value_declaration
+        (value_keyword)
+        value_id: (integer)
+        value_name: (quoted_identifier)
+        body: (declaration_body
+          (property
+            name: (property_name)
+            value: (implementation_value_list
+              (implementation_value
+                interface: (quoted_identifier)
+                implementation: (qualified_name
+                  (identifier)
+                  (quoted_identifier)))
+              (implementation_value
+                interface: (qualified_name
+                  (identifier)
+                  (identifier)
+                  (quoted_identifier))
+                implementation: (qualified_name
+                  (identifier)
+                  (identifier))))))))))
+
+================================================================================
+Issue #47 known limit: a single qualified pair stays a comparison, as a dotted comparison in any property must
+================================================================================
+enum 50102 "Single"
+{
+    value(0; "A")
+    {
+        Implementation = NsA."Dep Iface" = "Impl";
+    }
+}
+
+page 50103 "Styled"
+{
+    layout
+    {
+        area(Content)
+        {
+            field(Id; Rec.Id)
+            {
+                StyleExpr = Rec."Related Table ID" = SourceTableId;
+            }
+        }
+    }
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (enum_declaration
+    (enum_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (enum_value_declaration
+        (value_keyword)
+        value_id: (integer)
+        value_name: (quoted_identifier)
+        body: (declaration_body
+          (property
+            name: (property_name)
+            value: (property_expression
+              (comparison_expression
+                left: (member_expression
+                  object: (identifier)
+                  member: (quoted_identifier))
+                operator: (comparison_operator)
+                right: (quoted_identifier))))))))
+  (page_declaration
+    (page_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (layout_section
+        (layout_keyword)
+        body: (layout_body
+          (area_section
+            (area_keyword)
+            type: (content_keyword)
+            body: (layout_body
+              (page_field
+                (field_keyword)
+                name: (identifier)
+                source: (member_expression
+                  object: (identifier)
+                  member: (identifier))
+                body: (declaration_body
+                  (property
+                    name: (property_name)
+                    value: (property_expression
+                      (comparison_expression
+                        left: (member_expression
+                          object: (identifier)
+                          member: (quoted_identifier))
+                        operator: (comparison_operator)
+                        right: (identifier)))))))))))))
+
