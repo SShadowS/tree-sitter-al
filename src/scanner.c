@@ -34,6 +34,7 @@ enum TokenType {
   PREPROC_OPEN_BEFORE_ELSE = 18,  // #if of a directive-only group followed by `else` (issue #39)
   OPTION_MEMBERS_PROPERTY_NAME = 19,  // `OptionMembers` followed by = (B13, deferred item 37)
   DIRECTIVE_CR_COMMENT = 20,  // a `//` comment ending an #if/#elif line at a lone CR (issue #45)
+  IMPLEMENTATION_PROPERTY_NAME = 21,  // one of the three compiler Implementation names followed by = (IMPL-01)
 };
 
 // Named so the static assertion below can test its width AND its signedness.
@@ -306,6 +307,7 @@ enum IdentifierWord {
   WORD_TABLE_RELATION,  // value grammar: TableRelationPropertyValueSyntax (B5)
   WORD_LINK_PROPERTY,  // value grammar: TableFilter / Report- / QueryDataItemLink (B5b)
   WORD_OPTION_MEMBERS,  // value grammar: OptionValues (ParseOptionValuesPropertyValue, B13)
+  WORD_IMPLEMENTATION,  // value grammar: CommaSeparatedIdentifierEqualsIdentifierList (IMPL-01)
 };
 
 // The compiler's pair-list property names, lowercase. Source: alc 18.0.41.62505,
@@ -356,6 +358,13 @@ static enum IdentifierWord read_identifier_word(TSLexer *lexer) {
   if (len == 10 && strcmp(buf, "namespaces") == 0) return WORD_NAMESPACES;
   if (len == 13 && strcmp(buf, "tablerelation") == 0) return WORD_TABLE_RELATION;
   if (len == 13 && strcmp(buf, "optionmembers") == 0) return WORD_OPTION_MEMBERS;
+  // The compiler's CommaSeparatedIdentifierEqualsIdentifierList names (tools/alc_facts/
+  // property-hosts.tsv), whole words: `FooImplementation` stays WORD_OTHER.
+  if ((len == 14 && strcmp(buf, "implementation") == 0) ||
+      (len == 21 && strcmp(buf, "defaultimplementation") == 0) ||
+      (len == 26 && strcmp(buf, "unknownvalueimplementation") == 0)) {
+    return WORD_IMPLEMENTATION;
+  }
   for (size_t i = 0; i < sizeof(LINK_PROPERTY_NAMES) / sizeof(LINK_PROPERTY_NAMES[0]); i++) {
     if (strcmp(buf, LINK_PROPERTY_NAMES[i]) == 0) return WORD_LINK_PROPERTY;
   }
@@ -950,7 +959,8 @@ bool tree_sitter_al_external_scanner_scan(
       valid_symbols[LINK_PROPERTY_NAME] &&
       valid_symbols[PREPROC_OPEN_BEFORE_ELSE] &&
       valid_symbols[OPTION_MEMBERS_PROPERTY_NAME] &&
-      valid_symbols[DIRECTIVE_CR_COMMENT]) {
+      valid_symbols[DIRECTIVE_CR_COMMENT] &&
+      valid_symbols[IMPLEMENTATION_PROPERTY_NAME]) {
     return false;
   }
 
@@ -1268,7 +1278,8 @@ bool tree_sitter_al_external_scanner_scan(
       valid_symbols[CALC_FORMULA_PROPERTY_NAME] ||
       valid_symbols[ML_PROPERTY_NAME] || valid_symbols[NAMESPACES_PROPERTY_NAME] ||
       valid_symbols[TABLE_RELATION_PROPERTY_NAME] ||
-      valid_symbols[LINK_PROPERTY_NAME] || valid_symbols[OPTION_MEMBERS_PROPERTY_NAME]) {
+      valid_symbols[LINK_PROPERTY_NAME] || valid_symbols[OPTION_MEMBERS_PROPERTY_NAME] ||
+      valid_symbols[IMPLEMENTATION_PROPERTY_NAME]) {
     skip_whitespace(lexer);
     enum IdentifierWord word = read_identifier_word(lexer);
     if (word == WORD_NOT_IDENTIFIER) return false;  // nothing consumed
@@ -1379,7 +1390,8 @@ bool tree_sitter_al_external_scanner_scan(
     if (valid_symbols[PROPERTY_NAME] || valid_symbols[CALC_FORMULA_PROPERTY_NAME] ||
         valid_symbols[ML_PROPERTY_NAME] || valid_symbols[NAMESPACES_PROPERTY_NAME] ||
         valid_symbols[TABLE_RELATION_PROPERTY_NAME] ||
-        valid_symbols[LINK_PROPERTY_NAME] || valid_symbols[OPTION_MEMBERS_PROPERTY_NAME]) {
+        valid_symbols[LINK_PROPERTY_NAME] || valid_symbols[OPTION_MEMBERS_PROPERTY_NAME] ||
+        valid_symbols[IMPLEMENTATION_PROPERTY_NAME]) {
       // Skip whitespace and comments. '\n' belongs here just as much as '\r' —
       // the leading skip above already accepts it, and alc accepts a property
       // whose '=' sits on the next line (verified). Omitting it made
@@ -1422,6 +1434,10 @@ bool tree_sitter_al_external_scanner_scan(
           // B13: OptionMembers' value is the compiler's option-values grammar, and a run
           // of conditional members cannot be told from a generic value run otherwise.
           lexer->result_symbol = OPTION_MEMBERS_PROPERTY_NAME;
+        } else if (word == WORD_IMPLEMENTATION && valid_symbols[IMPLEMENTATION_PROPERTY_NAME]) {
+          // IMPL-01: a one-pair `A = B` is also a complete comparison, and with a qualified
+          // name only the property name can choose the pair reading (deferred item 117.1).
+          lexer->result_symbol = IMPLEMENTATION_PROPERTY_NAME;
         } else if (valid_symbols[PROPERTY_NAME]) {
           lexer->result_symbol = PROPERTY_NAME;  // a keyed name where the state offers only the generic token
         } else {

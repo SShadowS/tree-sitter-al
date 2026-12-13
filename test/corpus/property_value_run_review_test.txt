@@ -99,10 +99,11 @@ Visible =
                         (preproc_if
                           (preproc_open)
                           condition: (identifier))
-                        value: (implementation_value_list
-                          (implementation_value
-                            interface: (identifier)
-                            implementation: (identifier)))
+                        value: (property_expression
+                          (comparison_expression
+                            left: (identifier)
+                            operator: (comparison_operator)
+                            right: (identifier)))
                         (preproc_endif
                           (preproc_close)))
                       value: (preproc_conditional_property_value
@@ -110,10 +111,11 @@ Visible =
                           (preproc_open)
                           condition: (preproc_not_expression
                             (identifier)))
-                        value: (implementation_value_list
-                          (implementation_value
-                            interface: (identifier)
-                            implementation: (identifier)))
+                        value: (property_expression
+                          (comparison_expression
+                            left: (identifier)
+                            operator: (comparison_operator)
+                            right: (identifier)))
                         (preproc_endif
                           (preproc_close))))))))))))))
 

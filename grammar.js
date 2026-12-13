@@ -761,6 +761,9 @@ module.exports = grammar({
     // identifier there and the mapping reading won -- 4 real BC.History sites.
     // Reserving the two boolean spellings in that fork rejects the identifier,
     // the fork dies, and the comparison reading is the only one left.
+    // Since IMPL-01 the mapping is reachable only under a keyed Implementation name
+    // and no comparison fork exists; the set stays so that `true`/`false` are still
+    // not names there.
     // Entries must be rule symbols (or a token already extracted elsewhere); a
     // fresh kw() here fails generate with "Reserved word must be a token".
     implementation_names: $ => [$._true_token, $._false_token],
@@ -852,6 +855,7 @@ module.exports = grammar({
     $._preproc_open_before_else, // [18] #if of a directive-only group followed by `else` (issue #39)
     $._option_members_property_name, // [19] `OptionMembers` followed by = (B13, deferred item 37)
     $._directive_cr_comment,    // [20] a `//` comment ending an #if/#elif line at a lone CR (issue #45)
+    $._implementation_property_name, // [21] one of the three compiler Implementation names followed by = (IMPL-01)
   ],
 
   conflicts: $ => [
@@ -1086,21 +1090,18 @@ module.exports = grammar({
     [$.order_keyword, $._value_start_keyword_name],
     [$.table_keyword, $._value_start_keyword_name],
     // `Prop = identifier . = ...` at value start: the identifier may open a
-    // comparison, a where_condition / ml_value_pair (via _plain_name), an
-    // implementation_value (via _implementation_head) or an option list. GLR
-    // carries them all to the discriminating token. See _plain_name for why
-    // value-start heads do not use _identifier_or_quoted. B5b: link_value left
+    // comparison, a where_condition / ml_value_pair (via _plain_name) or an
+    // option list. GLR carries them all to the discriminating token. See _plain_name
+    // for why value-start heads do not use _identifier_or_quoted. B5b: link_value left
     // the generic value start (it is keyed), and tree-sitter then reported
-    // [_implementation_head, _plain_name] unnecessary, so it is gone.
+    // [_implementation_head, _plain_name] unnecessary, so it is gone. IMPL-01 did the
+    // same for implementation_value: [_implementation_head, _continuation_operand,
+    // _plain_name] and issue #47's [_implementation_head, _postfix_operand] are gone.
     [$._continuation_operand, $._plain_name],
     // Issues #48/#50: after `Database::KA.T` a `.` extends the qualified name or
     // opens a member call (`Database::KA.T.ToText()`); see database_reference.
     [$.database_reference, $._dotted_reference_name],
     [$._plain_name, $._identifier_or_quoted],
-    [$._implementation_head, $._continuation_operand, $._plain_name],
-    // Issue #47: `Prop = A.B = ...` opens a member access or a qualified
-    // implementation_value interface (_dotted_implementation_name).
-    [$._implementation_head, $._postfix_operand],
     // [preproc_conditional_link_values, preproc_conditional_permissions] stood here
     // (a link value starting with `table` against `table X = RIMD`). Gone in B5b: a
     // link list is reachable only under a keyed link name, a permission list never is.
@@ -1122,12 +1123,9 @@ module.exports = grammar({
     // A property whose whole value is a #if (_property_value_conditional,
     // see _property_with_terminator_in_if) is one more reading of an empty or
     // directive-only branch.
-    // The same ambiguity the three lines below already declare at the
-    // CONDITIONAL level, now also reachable one level down: a bare `,` opening a
-    // #if branch is identical in a permission and implementation list, and
-    // the property name that would disambiguate is long past. (Link lists left
-    // every mixed entry in B5b: they are reachable only under a keyed link name.)
-    [$._permission_branch, $._impl_value_branch],
+    // [_permission_branch, _impl_value_branch] (a bare `,` opening a #if branch of a
+    // permission or implementation list) stood here. Gone in IMPL-01, as the link
+    // entries in B5b: an implementation list is reachable only under a keyed name.
     // The four G11 entries for _property_value_conditional_in_if (a whole value whose
     // `;` sits inside the arms) stood here; B11 replaced that rule by the generic
     // valueRunRules family and the entries below, and removed the G11/item 2 entries
@@ -1173,7 +1171,6 @@ module.exports = grammar({
     // the property's end. Emptiness is recursive (_impl_value_empty_conditional,
     // nested). Generator-required.
     [$._empty_value_conditional, $._permission_empty_conditional],
-    [$._empty_value_conditional, $._permission_empty_conditional, $._impl_value_empty_conditional],
     [$._empty_value_conditional, $._impl_value_empty_conditional],
     [$._permission_empty_conditional, $._permission_open_lead],
     [$._impl_value_empty_conditional, $._impl_value_open_lead],
@@ -1183,8 +1180,6 @@ module.exports = grammar({
     // branch is also an option_member_list; the two slot-less empty-open lists read
     // the same conditional until its end. Generator-required.
     [$._permission_branch_w, $.option_member_list],
-    [$._permission_branch_w, $._impl_value_branch_w, $.option_member_list],
-    [$._impl_value_branch_w, $.option_member_list],
     [$._permission_empty_conditional, $._permission_open_conditional, $._permission_branch_w, $._permission_seq_w],
     [$.tabledata_permission_list, $._permission_seq_w],
     // Item 23: after a group whose arms carry the `;`, a #if is more of the list or the
@@ -1289,6 +1284,27 @@ module.exports = grammar({
     // TableRelation: its after_lead / empty-group reading is subsumed by the
     // conditional-head entries below (reported unnecessary)
     ...keyedRunConflicts($, '_table_relation', $._table_relation_property_value, { afterLeadEmpty: false }),
+    // IMPL-01: the keyed Implementation family. keyedRunConflicts without the `;`-after
+    // sequence entries: like the generic family it has no _sequence_after, since a pair
+    // list continues across groups through its own element conditionals.
+    [$._implementation_sequence_in, $._implementation_in_core],
+    [$._implementation_seq_step_nt, $._implementation_seq_step_last],
+    [$._implementation_arm_t, $._implementation_arm_nt, $._implementation_tail_10],
+    [$._implementation_arm_t, $._implementation_arm_nt, $._implementation_tail_lead],
+    [$._implementation_arm_nt, $._implementation_tail_10],
+    [$._implementation_arm_t, $._implementation_arm_nt, $._implementation_tail_lead, $._implementation_after_gap, $._implementation_after_branch],
+    [$._implementation_group_t, $._implementation_group_nt, $._implementation_after_gap],
+    [$._implementation_group_nt, $._implementation_after_gap],
+    [$._implementation_tail_lead, $._implementation_after_gap],
+    [$._implementation_arm_t, $._implementation_arm_nt, $._implementation_group_nt, $._implementation_after_gap, $._implementation_after_branch, $._empty_value_conditional],
+    [$._implementation_after_gap, $._empty_value_conditional],
+    [$._implementation_tail_lead, $._empty_value_conditional],
+    // a #if at the value start: a decoration, a `;`-inside or `;`-after group, or the
+    // list's own opener, until an arm's content
+    [$._implementation_tail_lead, $._implementation_after_lead, $._empty_value_conditional, $._impl_value_open_lead],
+    [$._implementation_tail_lead, $._implementation_after_lead, $._empty_value_conditional, $._impl_value_empty_conditional, $._impl_value_open_lead],
+    [$._implementation_after_lead, $._empty_value_conditional, $._impl_value_open_lead],
+    [$._implementation_after_lead, $._empty_value_conditional, $._impl_value_empty_conditional, $._impl_value_open_lead],
     // _property_whole_value_in_if at an action area (G11, item 17): there a
     // #if after `Name =` also opens an option-member list. Generator-required
     // (not needed for the assembly_body host alone, measured).
@@ -1326,15 +1342,15 @@ module.exports = grammar({
     // (_option_members_run_open, witnessed by an arm with a `,`) is one more reading of
     // every value-start #if above, and of the G11 opener, until an arm, a list element
     // or the token after #endif; a branch with a `,` (_option_members_branch_c: blank
-    // slots, `A,`) is also a whole-value arm's option_member_list, or a permission /
-    // implementation branch opening with `,`, until the directive or the next token.
+    // slots, `A,`) is also a whole-value arm's option_member_list, or a permission
+    // branch opening with `,`, until the directive or the next token.
     // The entries with _option_members_run_open replace the same entries without it.
-    // All generator-required.
-    [$._empty_value_conditional, $._generic_tail_lead, $._property_value_conditional_lead, $._permission_empty_conditional, $._permission_open_lead, $._impl_value_empty_conditional, $._impl_value_open_lead, $._option_members_open_conditional, $._option_members_run_open],
-    [$._empty_value_conditional, $._generic_tail_lead, $._property_value_conditional_lead, $._permission_empty_conditional, $._permission_open_lead, $._impl_value_open_lead, $._option_members_open_conditional, $._option_members_run_open],
-    [$._empty_value_conditional, $._generic_tail_lead, $._property_value_conditional_lead, $._permission_open_lead, $._impl_value_open_lead, $._option_members_open_conditional, $._option_members_run_open],
-    [$._empty_value_conditional, $._property_value_conditional_lead, $._permission_empty_conditional, $._permission_open_lead, $._impl_value_empty_conditional, $._impl_value_open_lead, $._option_members_open_conditional, $._option_members_run_open],
-    [$._empty_value_conditional, $._property_value_conditional_lead, $._permission_open_lead, $._impl_value_open_lead, $._option_members_open_conditional, $._option_members_run_open],
+    // All generator-required. (IMPL-01 dropped the implementation-list readings: the
+    // list is reachable only under a keyed Implementation name.)
+    [$._empty_value_conditional, $._generic_tail_lead, $._property_value_conditional_lead, $._permission_empty_conditional, $._permission_open_lead, $._option_members_open_conditional, $._option_members_run_open],
+    [$._empty_value_conditional, $._generic_tail_lead, $._property_value_conditional_lead, $._permission_open_lead, $._option_members_open_conditional, $._option_members_run_open],
+    [$._empty_value_conditional, $._property_value_conditional_lead, $._permission_empty_conditional, $._permission_open_lead, $._option_members_open_conditional, $._option_members_run_open],
+    [$._empty_value_conditional, $._property_value_conditional_lead, $._permission_open_lead, $._option_members_open_conditional, $._option_members_run_open],
     // Item 66: at a property value, `Prop = #if X #else A • #if`: a prefix arm
     // whose operand takes tail items (`_dangling_operand`) vs the arm's whole
     // value (`_expression`, or `property_expression` after a leading prefix)
@@ -1345,8 +1361,6 @@ module.exports = grammar({
     [$._option_members_branch, $._option_members_run_open],
     [$.option_member_list, $._option_members_branch_c],
     [$._permission_branch_w, $.option_member_list, $._option_members_branch_c],
-    [$._permission_branch_w, $._impl_value_branch_w, $.option_member_list, $._option_members_branch_c],
-    [$._impl_value_branch_w, $.option_member_list, $._option_members_branch_c],
     // A whole-value arm is one _property_value (G8), so a list arm ending in a
     // directive (`A, B #else`) is also a link, permission or implementation
     // branch until the directive, and a permission/implementation list arm is
@@ -1356,7 +1370,8 @@ module.exports = grammar({
     // reports as unnecessary. B11: four of the five moved to the witnessed openers'
     // branches (_permission_branch_w, _impl_value_branch_w, below) once a list opened
     // by a #if needed one; the plain-branch entries were then reported unnecessary.
-    [$.preproc_conditional_permissions, $.preproc_conditional_impl_values],
+    // IMPL-01: the last one, [preproc_conditional_permissions,
+    // preproc_conditional_impl_values], went too (the implementation list is keyed).
     [$.preproc_conditional_controladdin, $.preproc_conditional],
     [$.procedure, $.interface_procedure_suffix],
     // _procedure_tail (and its _procedure_regular_tail arm) is the text after a
@@ -2033,6 +2048,34 @@ module.exports = grammar({
         field('value', $._option_values_in_core),
         ';'
       )),
+      // Implementation, DefaultImplementation, UnknownValueImplementation are keyed by NAME
+      // (IMPL-01, deferred item 117.1): the compiler parses the value with its
+      // CommaSeparatedIdentifierEqualsIdentifierList grammar, and a one-pair value with a
+      // qualified name (`NsA."Dep Iface" = "Impl"`) is also a complete comparison of member
+      // accesses, which only the name can rule out. The arms are the generic ones with the
+      // value narrowed to the implementation list: an empty value is semantic only (AL0153),
+      // anything but pairs is AL0107 (tools/alc_probe/cases/impl-01/). Last in the choice so
+      // that the B7a census keys of the arms above keep their member index.
+      seq(
+        field('name', alias($._implementation_property_name, $.property_name)),
+        '=',
+        optional(choice(
+          repeat1($._value_decoration),
+          seq(
+            repeat($._value_decoration),
+            field('value', $._implementation_property_value),
+            repeat($._value_decoration),
+          ),
+        )),
+        ';'
+      ),
+      prec(1, seq(
+        field('name', alias($._implementation_property_name, $.property_name)),
+        '=',
+        repeat($._value_decoration),
+        field('value', $._implementation_in_core),
+        ';'
+      )),
     ),
 
     // A keyed value is the family's list, or a whole-value #if whose arms are that
@@ -2232,6 +2275,15 @@ module.exports = grammar({
     ...valueRunRules('_link', $ => $._link_property_value, true),
     ...afterGroupRules('_link', $ => $._link_property_value, true),
 
+    // IMPL-01: the three Implementation names' value, the generic family's shapes with every
+    // arm narrowed to the implementation list (its own element conditionals unchanged).
+    _implementation_property_value: $ => choice(
+      $.implementation_value_list,
+      alias($._implementation_after_group, $.preproc_conditional_property_value),
+    ),
+    ...valueRunRules('_implementation', $ => $._implementation_property_value),
+    ...afterGroupRules('_implementation', $ => $._implementation_property_value),
+
     // const(...)'s numeric argument: sign and magnitude are ONE value node. Local `-`, not the
     // external NEGATIVE_* tokens, which decline before `)` (spec 2026-10-05 §3.2 item 6).
     // No unary `+`: alc rejects it (AL0104, Task 1 probes decide-const-plus-*.al).
@@ -2396,6 +2448,13 @@ module.exports = grammar({
         '=',
         repeat($._value_decoration),
         field('value', $._option_values_in_core),
+      ),
+      // Implementation (IMPL-01): `;` inside the arms, as the generic arm.
+      seq(
+        field('name', alias($._implementation_property_name, $.property_name)),
+        '=',
+        repeat($._value_decoration),
+        field('value', $._implementation_in_core),
       ),
     )),
 
@@ -2603,8 +2662,9 @@ module.exports = grammar({
       $.caption_value,              // 'Text', Locked = true, Comment = '...'
       alias($._ml_value_list_flat, $.ml_value_list),  // ENU='English', DEU='German'
       $.order_by_list,              // ascending("No.", Name)
-      $.implementation_value_list,  // "IFace" = "Impl", ...
-      $.option_member_list,         // Option1, Option2, "Option 3"
+      // No implementation_value_list: only the three keyed Implementation names take it
+      // (IMPL-01), so `Visible = A = B;` is a comparison under any other name.
+      $.option_member_list,        // Option1, Option2, "Option 3"
       // A whole value that is a #if with one value per arm, `;` after #endif.
       // The same node and arm shape as _property_with_terminator_in_if's
       // (`;` inside the arms, _generic_in_core), so both
@@ -3141,8 +3201,8 @@ module.exports = grammar({
         ),
         // --- Bare value: Field = "Value" or Field = Value ---------------------
         // Reachable only under a link-family name (B5b). `Implementation = A = B`
-        // and `Visible = HideActions = false` never get here: their generic name
-        // sends them to implementation_value_list / property_expression.
+        // and `Visible = HideActions = false` never get here: their names send them
+        // to implementation_value_list (keyed, IMPL-01) / property_expression.
         field('value', prec(-1, $._identifier_or_quoted)),
       )
     ),
@@ -3449,34 +3509,19 @@ module.exports = grammar({
       $._impl_value_seq,
     ),
 
-    // prec.dynamic: a one-entry list is still a complete `A = B` expression, so
-    // property_expression -> comparison_expression parses it too. The tie
-    // survives to a GLR ambiguity, where static prec does not apply, and the
-    // arbitrary symbol-id tiebreak handed every single-entry Implementation /
-    // DefaultImplementation / UnknownValueImplementation to property_expression
-    // (419 of 440 sites in BC.History -- the comma-separated form was never
-    // ambiguous). Same mechanism and same fix as `link_value`, which settled
-    // its structured forms this way in 4.0.0 and deliberately left the bare
-    // `A = B` shape alone because it belongs here.
-    //
-    // reserved(): dynamic precedence alone over-claimed. Lexing is per GLR
-    // fork, and `boolean` is not a valid token in this fork, so `false` in
-    // `Visible = HideActions = false;` lexed as an identifier here and the
-    // mapping reading won. With `true`/`false` reserved inside this rule the
-    // identifier is rejected, this fork dies, and only the comparison remains.
-    // A member access or any other non-identifier right-hand side never
-    // matched this rule to begin with. See the `reserved` block at the top.
+    // Reachable only under the three keyed Implementation names (IMPL-01, deferred
+    // item 117.1). A one-entry list is also a complete `A = B` comparison, and until
+    // IMPL-01 the list sat in the generic _property_value, where that tie was settled
+    // by prec.dynamic(1) here, prec.dynamic(-2) on a dotted name (so `StyleExpr =
+    // Rec."Related Table ID" = SourceTableId;` stayed a comparison, and so did a single
+    // qualified Implementation pair, wrongly) and the reserved set below (`Visible =
+    // HideActions = false;`). Keyed by name there is no comparison reading left, so
+    // both dynamic precedences are gone (BC.History trees byte-identical without them).
+    // The reserved set stays: `true`/`false` are not names here either.
     //
     // Issue #47: either name may be namespace-qualified (`NsA."Dep Iface" =
-    // "Impl"`), one qualified_name. Before, neither took a dotted name: a single
-    // qualified pair parsed only as a comparison of member accesses, and a list
-    // of two or more pairs was an ERROR at the comma. A dotted name carries
-    // prec.dynamic(-2) (_dotted_implementation_name), so a ONE-entry list still
-    // loses to the comparison, as `StyleExpr = Rec."Related Table ID" =
-    // SourceTableId;` must (18 production lines of that shape); in a list of
-    // two or more the comparison fork dies at the `,`. A single qualified
-    // `Implementation` pair therefore stays a comparison: deferred item 117.
-    implementation_value: $ => prec.dynamic(1, seq(
+    // "Impl"`), one qualified_name.
+    implementation_value: $ => seq(
       field('interface', choice(
         $._implementation_head,
         alias($._dotted_implementation_name, $.qualified_name),
@@ -3486,15 +3531,15 @@ module.exports = grammar({
         $._implementation_name,
         alias($._dotted_implementation_name, $.qualified_name),
       )),
-    )),
+    ),
 
     // Issue #47: a dotted interface or codeunit name in implementation_value. The
     // first segment is a value-start head (see _implementation_head), so a name
     // rooted at a keyword word (`System.Foo.I`) is not covered: deferred item 117.
-    _dotted_implementation_name: $ => prec.dynamic(-2, seq(
+    _dotted_implementation_name: $ => seq(
       $._implementation_head,
       repeat1(seq('.', $._identifier_or_quoted)),
-    )),
+    ),
 
     // _identifier_or_quoted under the `implementation_names` reserved set.
     // reserved() marks the steps of the rule it wraps, and the table builder
@@ -3512,9 +3557,9 @@ module.exports = grammar({
 
     // implementation_value's interface is a value-start head, so it does not
     // offer keyword_as_identifier (see _plain_name). The implementation side is
-    // not at value start and keeps _implementation_name. The reserved set must
-    // sit here too, on the rule that names $.identifier directly, or
-    // `Visible = HideActions = false;` becomes an implementation_value.
+    // not at value start and keeps _implementation_name. The reserved set sits
+    // here too, on the rule that names $.identifier directly (before IMPL-01 it kept
+    // `Visible = HideActions = false;` from becoming an implementation_value).
     _implementation_head: $ => reserved('implementation_names', choice(
       $.identifier,
       $.quoted_identifier,

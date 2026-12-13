@@ -1,0 +1,458 @@
+================================================================================
+IMPL-01 single qualified pair: interface qualified, implementation qualified, both (deferred item 117.1; was a comparison of member accesses)
+================================================================================
+enum 50101 "Kind" implements KA."Dep Iface"
+{
+    value(0; "A")
+    {
+        Implementation = KA."Dep Iface" = "Impl";
+    }
+    value(1; "B")
+    {
+        Implementation = "Dep Iface" = KA."Impl";
+    }
+    value(2; "C")
+    {
+        Implementation = KA.Sub."Dep Iface" = KA.Impl;
+    }
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (enum_declaration
+    (enum_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (implements_clause
+      (implements_keyword)
+      interface: (qualified_name
+        (identifier)
+        (quoted_identifier)))
+    body: (declaration_body
+      (enum_value_declaration
+        (value_keyword)
+        value_id: (integer)
+        value_name: (quoted_identifier)
+        body: (declaration_body
+          (property
+            name: (property_name)
+            value: (implementation_value_list
+              (implementation_value
+                interface: (qualified_name
+                  (identifier)
+                  (quoted_identifier))
+                implementation: (quoted_identifier))))))
+      (enum_value_declaration
+        (value_keyword)
+        value_id: (integer)
+        value_name: (quoted_identifier)
+        body: (declaration_body
+          (property
+            name: (property_name)
+            value: (implementation_value_list
+              (implementation_value
+                interface: (quoted_identifier)
+                implementation: (qualified_name
+                  (identifier)
+                  (quoted_identifier)))))))
+      (enum_value_declaration
+        (value_keyword)
+        value_id: (integer)
+        value_name: (quoted_identifier)
+        body: (declaration_body
+          (property
+            name: (property_name)
+            value: (implementation_value_list
+              (implementation_value
+                interface: (qualified_name
+                  (identifier)
+                  (identifier)
+                  (quoted_identifier))
+                implementation: (qualified_name
+                  (identifier)
+                  (identifier))))))))))
+
+================================================================================
+IMPL-01 all three keyed names, any case: DefaultImplementation, UNKNOWNVALUEIMPLEMENTATION, IMPLEMENTATION, implementation
+================================================================================
+enum 50101 "Kind" implements KA."Dep Iface"
+{
+    DefaultImplementation = KA."Dep Iface" = KA."Impl";
+    UNKNOWNVALUEIMPLEMENTATION = "Dep Iface" = KA.Impl;
+
+    value(0; "A")
+    {
+        IMPLEMENTATION = KA."Dep Iface" = "Impl";
+    }
+    value(1; "B")
+    {
+        implementation = "Dep Iface" = "Impl";
+    }
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (enum_declaration
+    (enum_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (implements_clause
+      (implements_keyword)
+      interface: (qualified_name
+        (identifier)
+        (quoted_identifier)))
+    body: (declaration_body
+      (property
+        name: (property_name)
+        value: (implementation_value_list
+          (implementation_value
+            interface: (qualified_name
+              (identifier)
+              (quoted_identifier))
+            implementation: (qualified_name
+              (identifier)
+              (quoted_identifier)))))
+      (property
+        name: (property_name)
+        value: (implementation_value_list
+          (implementation_value
+            interface: (quoted_identifier)
+            implementation: (qualified_name
+              (identifier)
+              (identifier)))))
+      (enum_value_declaration
+        (value_keyword)
+        value_id: (integer)
+        value_name: (quoted_identifier)
+        body: (declaration_body
+          (property
+            name: (property_name)
+            value: (implementation_value_list
+              (implementation_value
+                interface: (qualified_name
+                  (identifier)
+                  (quoted_identifier))
+                implementation: (quoted_identifier))))))
+      (enum_value_declaration
+        (value_keyword)
+        value_id: (integer)
+        value_name: (quoted_identifier)
+        body: (declaration_body
+          (property
+            name: (property_name)
+            value: (implementation_value_list
+              (implementation_value
+                interface: (quoted_identifier)
+                implementation: (quoted_identifier)))))))))
+
+================================================================================
+IMPL-01 unkeyed names stay comparisons: FooImplementation, ImplementationX, StyleExpr with a member access, Visible = A = B
+================================================================================
+page 50103 "Styled"
+{
+    FooImplementation = A = B;
+    ImplementationX = NsA."Dep Iface" = "Impl";
+
+    layout
+    {
+        area(Content)
+        {
+            field(Id; Rec.Id)
+            {
+                StyleExpr = Rec."X" = Y;
+                Visible = HideActions = ShowAll;
+            }
+        }
+    }
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (page_declaration
+    (page_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (property
+        name: (property_name)
+        value: (property_expression
+          (comparison_expression
+            left: (identifier)
+            operator: (comparison_operator)
+            right: (identifier))))
+      (property
+        name: (property_name)
+        value: (property_expression
+          (comparison_expression
+            left: (member_expression
+              object: (identifier)
+              member: (quoted_identifier))
+            operator: (comparison_operator)
+            right: (quoted_identifier))))
+      (layout_section
+        (layout_keyword)
+        body: (layout_body
+          (area_section
+            (area_keyword)
+            type: (content_keyword)
+            body: (layout_body
+              (page_field
+                (field_keyword)
+                name: (identifier)
+                source: (member_expression
+                  object: (identifier)
+                  member: (identifier))
+                body: (declaration_body
+                  (property
+                    name: (property_name)
+                    value: (property_expression
+                      (comparison_expression
+                        left: (member_expression
+                          object: (identifier)
+                          member: (quoted_identifier))
+                        operator: (comparison_operator)
+                        right: (identifier))))
+                  (property
+                    name: (property_name)
+                    value: (property_expression
+                      (comparison_expression
+                        left: (identifier)
+                        operator: (comparison_operator)
+                        right: (identifier)))))))))))))
+
+================================================================================
+IMPL-01 multi-pair lists with qualified names (the issue #47 forms) are unchanged
+================================================================================
+enum 50101 "Kind" implements KA."Dep Iface", "My Iface"
+{
+    DefaultImplementation = "My Iface" = "Impl", KA."Dep Iface" = "Impl";
+
+    value(0; "A")
+    {
+        Implementation = KA."Dep Iface" = "Impl", "My Iface" = "Impl";
+    }
+    value(1; "B")
+    {
+        Implementation = "My Iface" = KA."Impl", KA."Dep Iface" = KA.Impl;
+    }
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (enum_declaration
+    (enum_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (implements_clause
+      (implements_keyword)
+      interface: (qualified_name
+        (identifier)
+        (quoted_identifier))
+      interface: (quoted_identifier))
+    body: (declaration_body
+      (property
+        name: (property_name)
+        value: (implementation_value_list
+          (implementation_value
+            interface: (quoted_identifier)
+            implementation: (quoted_identifier))
+          (implementation_value
+            interface: (qualified_name
+              (identifier)
+              (quoted_identifier))
+            implementation: (quoted_identifier))))
+      (enum_value_declaration
+        (value_keyword)
+        value_id: (integer)
+        value_name: (quoted_identifier)
+        body: (declaration_body
+          (property
+            name: (property_name)
+            value: (implementation_value_list
+              (implementation_value
+                interface: (qualified_name
+                  (identifier)
+                  (quoted_identifier))
+                implementation: (quoted_identifier))
+              (implementation_value
+                interface: (quoted_identifier)
+                implementation: (quoted_identifier))))))
+      (enum_value_declaration
+        (value_keyword)
+        value_id: (integer)
+        value_name: (quoted_identifier)
+        body: (declaration_body
+          (property
+            name: (property_name)
+            value: (implementation_value_list
+              (implementation_value
+                interface: (quoted_identifier)
+                implementation: (qualified_name
+                  (identifier)
+                  (quoted_identifier)))
+              (implementation_value
+                interface: (qualified_name
+                  (identifier)
+                  (quoted_identifier))
+                implementation: (qualified_name
+                  (identifier)
+                  (identifier))))))))))
+
+================================================================================
+IMPL-01 #if with a single qualified pair: a list element group, and a whole-value group with `;` after and inside the arms
+================================================================================
+enum 50101 "Kind" implements KA."Dep Iface", "My Iface"
+{
+    value(0; "A")
+    {
+        Implementation = KA."Dep Iface" = "Impl"
+#if CLEAN28
+            , "My Iface" = KA."Impl"
+#endif
+            ;
+    }
+    value(1; "B")
+    {
+        Implementation =
+#if X
+            KA."Dep Iface" = KA."Impl"
+#else
+            KA."Dep Iface" = KA."Impl2"
+#endif
+            ;
+    }
+    value(2; "C")
+    {
+        Implementation =
+#if X
+            KA."Dep Iface" = KA."Impl";
+#else
+            "Dep Iface" = KA."Impl2";
+#endif
+    }
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (enum_declaration
+    (enum_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (implements_clause
+      (implements_keyword)
+      interface: (qualified_name
+        (identifier)
+        (quoted_identifier))
+      interface: (quoted_identifier))
+    body: (declaration_body
+      (enum_value_declaration
+        (value_keyword)
+        value_id: (integer)
+        value_name: (quoted_identifier)
+        body: (declaration_body
+          (property
+            name: (property_name)
+            value: (implementation_value_list
+              (implementation_value
+                interface: (qualified_name
+                  (identifier)
+                  (quoted_identifier))
+                implementation: (quoted_identifier))
+              (preproc_conditional_impl_values
+                (preproc_if
+                  (preproc_open)
+                  condition: (identifier))
+                (implementation_value
+                  interface: (quoted_identifier)
+                  implementation: (qualified_name
+                    (identifier)
+                    (quoted_identifier)))
+                (preproc_endif
+                  (preproc_close)))))))
+      (enum_value_declaration
+        (value_keyword)
+        value_id: (integer)
+        value_name: (quoted_identifier)
+        body: (declaration_body
+          (property
+            name: (property_name)
+            value: (preproc_conditional_property_value
+              (preproc_if
+                (preproc_open)
+                condition: (identifier))
+              value: (implementation_value_list
+                (implementation_value
+                  interface: (qualified_name
+                    (identifier)
+                    (quoted_identifier))
+                  implementation: (qualified_name
+                    (identifier)
+                    (quoted_identifier))))
+              (preproc_else)
+              value: (implementation_value_list
+                (implementation_value
+                  interface: (qualified_name
+                    (identifier)
+                    (quoted_identifier))
+                  implementation: (qualified_name
+                    (identifier)
+                    (quoted_identifier))))
+              (preproc_endif
+                (preproc_close))))))
+      (enum_value_declaration
+        (value_keyword)
+        value_id: (integer)
+        value_name: (quoted_identifier)
+        body: (declaration_body
+          (property
+            name: (property_name)
+            value: (preproc_conditional_property_value
+              (preproc_if
+                (preproc_open)
+                condition: (identifier))
+              value: (implementation_value_list
+                (implementation_value
+                  interface: (qualified_name
+                    (identifier)
+                    (quoted_identifier))
+                  implementation: (qualified_name
+                    (identifier)
+                    (quoted_identifier))))
+              (preproc_else)
+              value: (implementation_value_list
+                (implementation_value
+                  interface: (quoted_identifier)
+                  implementation: (qualified_name
+                    (identifier)
+                    (quoted_identifier))))
+              (preproc_endif
+                (preproc_close)))))))))
+
+================================================================================
+IMPL-01 empty value: `Implementation = ;` is a property with no value (alc AL0153 is semantic, tools/alc_probe/cases/impl-01/empty-value.al)
+================================================================================
+enum 50101 "Kind" implements IFoo
+{
+    value(0; "A")
+    {
+        Implementation = ;
+    }
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (enum_declaration
+    (enum_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (implements_clause
+      (implements_keyword)
+      interface: (identifier))
+    body: (declaration_body
+      (enum_value_declaration
+        (value_keyword)
+        value_id: (integer)
+        value_name: (quoted_identifier)
+        body: (declaration_body
+          (property
+            name: (property_name)))))))

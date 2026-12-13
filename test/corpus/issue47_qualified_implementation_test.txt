@@ -89,7 +89,7 @@ enum 50101 "Kind" implements NsA."Dep Iface", "My Iface"
                   (identifier))))))))))
 
 ================================================================================
-Issue #47 known limit: a single qualified pair stays a comparison, as a dotted comparison in any property must
+Issue #47 single qualified pair: an implementation_value since IMPL-01 (keyed name); a dotted comparison in any other property stays a comparison
 ================================================================================
 enum 50102 "Single"
 {
@@ -127,13 +127,12 @@ page 50103 "Styled"
         body: (declaration_body
           (property
             name: (property_name)
-            value: (property_expression
-              (comparison_expression
-                left: (member_expression
-                  object: (identifier)
-                  member: (quoted_identifier))
-                operator: (comparison_operator)
-                right: (quoted_identifier))))))))
+            value: (implementation_value_list
+              (implementation_value
+                interface: (qualified_name
+                  (identifier)
+                  (quoted_identifier))
+                implementation: (quoted_identifier))))))))
   (page_declaration
     (page_keyword)
     object_id: (integer)
