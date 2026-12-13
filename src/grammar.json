@@ -23380,8 +23380,31 @@
           "type": "FIELD",
           "name": "source",
           "content": {
-            "type": "SYMBOL",
-            "name": "_identifier_or_quoted"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_identifier_or_quoted"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_dotted_object_name"
+                    },
+                    "named": true,
+                    "value": "qualified_name"
+                  }
+                ]
+              },
+              {
+                "type": "SYMBOL",
+                "name": "integer"
+              }
+            ]
           }
         },
         {
@@ -23503,8 +23526,22 @@
           "type": "FIELD",
           "name": "source",
           "content": {
-            "type": "SYMBOL",
-            "name": "_identifier_or_quoted"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_identifier_or_quoted"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_dotted_object_name"
+                },
+                "named": true,
+                "value": "qualified_name"
+              }
+            ]
           }
         },
         {
@@ -23623,8 +23660,31 @@
           "type": "FIELD",
           "name": "source",
           "content": {
-            "type": "SYMBOL",
-            "name": "_identifier_or_quoted"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_identifier_or_quoted"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_dotted_object_name"
+                    },
+                    "named": true,
+                    "value": "qualified_name"
+                  }
+                ]
+              },
+              {
+                "type": "SYMBOL",
+                "name": "integer"
+              }
+            ]
           }
         },
         {

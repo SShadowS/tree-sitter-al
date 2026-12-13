@@ -4396,12 +4396,15 @@ module.exports = grammar({
     _field_source: $ => $._expression,
 
     // part(PartName; PageName) { }
+    // Issues #49/#51: the source page may be namespace-qualified (`part(Sub; KA.P)`, one
+    // qualified_name) or a number (`part(Sub; 50162)`, as `RunObject = page 50162`);
+    // alc 18.0.41 accepts both, tools/alc_probe/cases/issue47-51/.
     part_section: $ => seq(
       $.part_keyword,
       '(',
       field('name', $._identifier_or_quoted),
       ';',
-      field('source', $._identifier_or_quoted),
+      field('source', choice(_object_name_ref($), $.integer)),
       ')',
       $._declaration_body_block
     ),
@@ -4430,13 +4433,15 @@ module.exports = grammar({
       $._declaration_body_block
     ),
 
-    // usercontrol(ControlName; ControlAddinName) { }
+    // usercontrol(ControlName; ControlAddinName) { }. Issue #49: the add-in may be
+    // namespace-qualified (alc accepts it; a number is no add-in name). chartpart and
+    // systempart take neither form (alc: AL0104), so they keep a plain name.
     usercontrol_section: $ => seq(
       $.usercontrol_keyword,
       '(',
       field('name', $._identifier_or_quoted),
       ';',
-      field('source', $._identifier_or_quoted),
+      field('source', _object_name_ref($)),
       ')',
       $._declaration_body_block
     ),
@@ -4458,12 +4463,15 @@ module.exports = grammar({
     // Its own `(Name; Source)`, not a unit shared with the four sections: sharing one
     // cuts 63 states but moves the sections' `;` into a hidden rule, and the B7a census
     // keys a separator by its rule path (four frozen keys would go stale).
+    // The source is the union of the four sections' (issues #49/#51): one seq keeps the
+    // `;` key, so a qualified or numeric source also passes for a chartpart / systempart
+    // arm, which alc rejects (AL0104). Over-acceptance only; docs/deferred-work.md item 117.
     _part_header: $ => seq(
       choice($.part_keyword, $.systempart_keyword, $.chartpart_keyword, $.usercontrol_keyword),
       '(',
       field('name', $._identifier_or_quoted),
       ';',
-      field('source', $._identifier_or_quoted),
+      field('source', choice(_object_name_ref($), $.integer)),
       ')',
     ),
 

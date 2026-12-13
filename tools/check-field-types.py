@@ -323,9 +323,10 @@ FIELD_INVARIANTS = [
     inv('preproc_split_part', 'name', True, set(), 'FIXED',
         "one name per #if/#elif/#else header; the header's ';' stays unfielded",
         types={'identifier', 'quoted_identifier'}, required=True),
+    # Issues #49/#51: a part source may be qualified or a page number.
     inv('preproc_split_part', 'source', True, set(), 'FIXED',
         "one source per #if/#elif/#else header; the header's ';' stays unfielded",
-        types={'identifier', 'quoted_identifier'}, required=True),
+        types={'identifier', 'quoted_identifier', 'qualified_name', 'integer'}, required=True),
     inv('preproc_split_part', 'body', False, set(), 'FIXED',
         "single shared body after #endif; absent when the braces are empty",
         types={'declaration_body'}, required=False),
