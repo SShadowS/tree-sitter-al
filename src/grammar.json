@@ -14729,6 +14729,40 @@
         }
       ]
     },
+    "_dotted_reference_name": {
+      "type": "PREC_DYNAMIC",
+      "value": 1,
+      "content": {
+        "type": "PREC",
+        "value": 300,
+        "content": {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_identifier_or_quoted"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_dotted_reference_name"
+                }
+              ]
+            },
+            {
+              "type": "STRING",
+              "value": "."
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_identifier_or_quoted"
+            }
+          ]
+        }
+      }
+    },
     "tabledata_permission_list": {
       "type": "CHOICE",
       "members": [
@@ -42989,6 +43023,15 @@
                 {
                   "type": "SYMBOL",
                   "name": "integer"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_dotted_reference_name"
+                  },
+                  "named": true,
+                  "value": "qualified_name"
                 }
               ]
             }
@@ -46498,6 +46541,10 @@
     [
       "_continuation_operand",
       "_plain_name"
+    ],
+    [
+      "database_reference",
+      "_dotted_reference_name"
     ],
     [
       "_plain_name",

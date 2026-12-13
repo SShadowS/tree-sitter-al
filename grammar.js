@@ -1093,6 +1093,9 @@ module.exports = grammar({
     // the generic value start (it is keyed), and tree-sitter then reported
     // [_implementation_head, _plain_name] unnecessary, so it is gone.
     [$._continuation_operand, $._plain_name],
+    // Issues #48/#50: after `Database::KA.T` a `.` extends the qualified name or
+    // opens a member call (`Database::KA.T.ToText()`); see database_reference.
+    [$.database_reference, $._dotted_reference_name],
     [$._plain_name, $._identifier_or_quoted],
     [$._implementation_head, $._continuation_operand, $._plain_name],
     // [preproc_conditional_link_values, preproc_conditional_permissions] stood here
@@ -3231,6 +3234,19 @@ module.exports = grammar({
       $._identifier_or_quoted,
       repeat1(seq('.', $._identifier_or_quoted)),
     ),
+
+    // Issues #48/#50: the same name after `Database::` and the other `X::` prefixes. Its
+    // own rule for the prec(300): it ties database_reference's, so every `.` is a declared
+    // GLR conflict rather than a static reduce (see database_reference). Left recursion,
+    // not repeat1(): the repeat's helper rule carries no precedence, so the reduce won
+    // statically and `Database::A.B.C` took two segments. Hidden, so it stays flat.
+    // prec.dynamic per level: dynamic precedence sums over a subtree, so the reading that
+    // takes the most segments into the name wins (a flat +1 tied A.B.C against A.B + .C).
+    _dotted_reference_name: $ => prec.dynamic(1, prec(300, seq(
+      choice($._identifier_or_quoted, $._dotted_reference_name),
+      '.',
+      $._identifier_or_quoted,
+    ))),
 
     // --- Permissions value list ---
     // tabledata Customer = R, tabledata "Sales Header" = RIMD
@@ -8777,7 +8793,20 @@ module.exports = grammar({
         $.object_type_keyword
       )),
       '::',
-      field('table_name', choice($._identifier_or_quoted, $.integer))
+      // Issues #48/#50: a namespace-qualified name (`Database::KA.T`,
+      // `Database::"A"."B"."T"`) is one qualified_name, as alc binds the whole
+      // dotted name as one object. alc also accepts a member call on the
+      // reference (`Database::KA.T.ToText()`, tools/alc_probe/cases/issue47-51/),
+      // so the dotted name cannot be a static shift: GLR forks at each `.`, the
+      // fork that took the callee into the name dies at `(` (call_expression's
+      // function does not take a database_reference), and prec.dynamic picks
+      // the qualified name where both survive. Without parentheses
+      // (`Database::T.ToText`) only symbol lookup can tell; it reads as a name.
+      field('table_name', choice(
+        $._identifier_or_quoted,
+        $.integer,
+        alias($._dotted_reference_name, $.qualified_name),
+      ))
     )),
 
     // --- Literal values ---
