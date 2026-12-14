@@ -1093,8 +1093,14 @@ module.exports = grammar({
     // the generic value start (it is keyed), and tree-sitter then reported
     // [_implementation_head, _plain_name] unnecessary, so it is gone.
     [$._continuation_operand, $._plain_name],
+    // Issues #48/#50: after `Database::KA.T` a `.` extends the qualified name or
+    // opens a member call (`Database::KA.T.ToText()`); see database_reference.
+    [$.database_reference, $._dotted_reference_name],
     [$._plain_name, $._identifier_or_quoted],
     [$._implementation_head, $._continuation_operand, $._plain_name],
+    // Issue #47: `Prop = A.B = ...` opens a member access or a qualified
+    // implementation_value interface (_dotted_implementation_name).
+    [$._implementation_head, $._postfix_operand],
     // [preproc_conditional_link_values, preproc_conditional_permissions] stood here
     // (a link value starting with `table` against `table X = RIMD`). Gone in B5b: a
     // link list is reachable only under a keyed link name, a permission list never is.
@@ -3232,6 +3238,19 @@ module.exports = grammar({
       repeat1(seq('.', $._identifier_or_quoted)),
     ),
 
+    // Issues #48/#50: the same name after `Database::` and the other `X::` prefixes. Its
+    // own rule for the prec(300): it ties database_reference's, so every `.` is a declared
+    // GLR conflict rather than a static reduce (see database_reference). Left recursion,
+    // not repeat1(): the repeat's helper rule carries no precedence, so the reduce won
+    // statically and `Database::A.B.C` took two segments. Hidden, so it stays flat.
+    // prec.dynamic per level: dynamic precedence sums over a subtree, so the reading that
+    // takes the most segments into the name wins (a flat +1 tied A.B.C against A.B + .C).
+    _dotted_reference_name: $ => prec.dynamic(1, prec(300, seq(
+      choice($._identifier_or_quoted, $._dotted_reference_name),
+      '.',
+      $._identifier_or_quoted,
+    ))),
+
     // --- Permissions value list ---
     // tabledata Customer = R, tabledata "Sales Header" = RIMD
     // Permission list that allows preprocessor conditionals between items
@@ -3447,10 +3466,34 @@ module.exports = grammar({
     // identifier is rejected, this fork dies, and only the comparison remains.
     // A member access or any other non-identifier right-hand side never
     // matched this rule to begin with. See the `reserved` block at the top.
+    //
+    // Issue #47: either name may be namespace-qualified (`NsA."Dep Iface" =
+    // "Impl"`), one qualified_name. Before, neither took a dotted name: a single
+    // qualified pair parsed only as a comparison of member accesses, and a list
+    // of two or more pairs was an ERROR at the comma. A dotted name carries
+    // prec.dynamic(-2) (_dotted_implementation_name), so a ONE-entry list still
+    // loses to the comparison, as `StyleExpr = Rec."Related Table ID" =
+    // SourceTableId;` must (18 production lines of that shape); in a list of
+    // two or more the comparison fork dies at the `,`. A single qualified
+    // `Implementation` pair therefore stays a comparison: deferred item 117.
     implementation_value: $ => prec.dynamic(1, seq(
-      field('interface', $._implementation_head),
+      field('interface', choice(
+        $._implementation_head,
+        alias($._dotted_implementation_name, $.qualified_name),
+      )),
       '=',
-      field('implementation', $._implementation_name)
+      field('implementation', choice(
+        $._implementation_name,
+        alias($._dotted_implementation_name, $.qualified_name),
+      )),
+    )),
+
+    // Issue #47: a dotted interface or codeunit name in implementation_value. The
+    // first segment is a value-start head (see _implementation_head), so a name
+    // rooted at a keyword word (`System.Foo.I`) is not covered: deferred item 117.
+    _dotted_implementation_name: $ => prec.dynamic(-2, seq(
+      $._implementation_head,
+      repeat1(seq('.', $._identifier_or_quoted)),
     )),
 
     // _identifier_or_quoted under the `implementation_names` reserved set.
@@ -4380,12 +4423,15 @@ module.exports = grammar({
     _field_source: $ => $._expression,
 
     // part(PartName; PageName) { }
+    // Issues #49/#51: the source page may be namespace-qualified (`part(Sub; KA.P)`, one
+    // qualified_name) or a number (`part(Sub; 50162)`, as `RunObject = page 50162`);
+    // alc 18.0.41 accepts both, tools/alc_probe/cases/issue47-51/.
     part_section: $ => seq(
       $.part_keyword,
       '(',
       field('name', $._identifier_or_quoted),
       ';',
-      field('source', $._identifier_or_quoted),
+      field('source', choice(_object_name_ref($), $.integer)),
       ')',
       $._declaration_body_block
     ),
@@ -4414,13 +4460,15 @@ module.exports = grammar({
       $._declaration_body_block
     ),
 
-    // usercontrol(ControlName; ControlAddinName) { }
+    // usercontrol(ControlName; ControlAddinName) { }. Issue #49: the add-in may be
+    // namespace-qualified (alc accepts it; a number is no add-in name). chartpart and
+    // systempart take neither form (alc: AL0104), so they keep a plain name.
     usercontrol_section: $ => seq(
       $.usercontrol_keyword,
       '(',
       field('name', $._identifier_or_quoted),
       ';',
-      field('source', $._identifier_or_quoted),
+      field('source', _object_name_ref($)),
       ')',
       $._declaration_body_block
     ),
@@ -4442,12 +4490,15 @@ module.exports = grammar({
     // Its own `(Name; Source)`, not a unit shared with the four sections: sharing one
     // cuts 63 states but moves the sections' `;` into a hidden rule, and the B7a census
     // keys a separator by its rule path (four frozen keys would go stale).
+    // The source is the union of the four sections' (issues #49/#51): one seq keeps the
+    // `;` key, so a qualified or numeric source also passes for a chartpart / systempart
+    // arm, which alc rejects (AL0104). Over-acceptance only; docs/deferred-work.md item 117.
     _part_header: $ => seq(
       choice($.part_keyword, $.systempart_keyword, $.chartpart_keyword, $.usercontrol_keyword),
       '(',
       field('name', $._identifier_or_quoted),
       ';',
-      field('source', $._identifier_or_quoted),
+      field('source', choice(_object_name_ref($), $.integer)),
       ')',
     ),
 
@@ -8777,7 +8828,20 @@ module.exports = grammar({
         $.object_type_keyword
       )),
       '::',
-      field('table_name', choice($._identifier_or_quoted, $.integer))
+      // Issues #48/#50: a namespace-qualified name (`Database::KA.T`,
+      // `Database::"A"."B"."T"`) is one qualified_name, as alc binds the whole
+      // dotted name as one object. alc also accepts a member call on the
+      // reference (`Database::KA.T.ToText()`, tools/alc_probe/cases/issue47-51/),
+      // so the dotted name cannot be a static shift: GLR forks at each `.`, the
+      // fork that took the callee into the name dies at `(` (call_expression's
+      // function does not take a database_reference), and prec.dynamic picks
+      // the qualified name where both survive. Without parentheses
+      // (`Database::T.ToText`) only symbol lookup can tell; it reads as a name.
+      field('table_name', choice(
+        $._identifier_or_quoted,
+        $.integer,
+        alias($._dotted_reference_name, $.qualified_name),
+      ))
     )),
 
     // --- Literal values ---

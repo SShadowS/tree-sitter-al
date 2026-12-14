@@ -1,0 +1,362 @@
+================================================================================
+Issue #48: every object-type prefix takes a namespace-qualified name as one qualified_name
+================================================================================
+namespace C;
+
+codeunit 50010 U
+{
+    procedure G()
+    var
+        N: Integer;
+    begin
+        N := Database::KA.T;
+        Codeunit.Run(Codeunit::KA.X);
+        N := Page::KA.P;
+        N := Report::KA.R;
+        N := XmlPort::KA.XP;
+        N := Query::KA.Q;
+    end;
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (namespace_declaration
+    (namespace_keyword)
+    name: (namespace_name
+      (identifier)))
+  (codeunit_declaration
+    (codeunit_keyword)
+    object_id: (integer)
+    object_name: (identifier)
+    body: (declaration_body
+      (procedure
+        (procedure_keyword)
+        name: (identifier)
+        (var_section
+          (var_keyword)
+          body: (var_body
+            (variable_declaration
+              name: (identifier)
+              type: (type_specification
+                (basic_type)))))
+        body: (code_block
+          (begin_keyword)
+          body: (statement_block
+            (assignment_statement
+              left: (identifier)
+              operator: (assignment_operator)
+              right: (database_reference
+                keyword: (object_type_keyword)
+                table_name: (qualified_name
+                  (identifier)
+                  (identifier))))
+            (call_expression
+              function: (member_expression
+                object: (keyword_identifier
+                  (codeunit_keyword))
+                member: (identifier))
+              arguments: (argument_list
+                (database_reference
+                  keyword: (object_type_keyword)
+                  table_name: (qualified_name
+                    (identifier)
+                    (identifier)))))
+            (assignment_statement
+              left: (identifier)
+              operator: (assignment_operator)
+              right: (database_reference
+                keyword: (object_type_keyword)
+                table_name: (qualified_name
+                  (identifier)
+                  (identifier))))
+            (assignment_statement
+              left: (identifier)
+              operator: (assignment_operator)
+              right: (database_reference
+                keyword: (object_type_keyword)
+                table_name: (qualified_name
+                  (identifier)
+                  (identifier))))
+            (assignment_statement
+              left: (identifier)
+              operator: (assignment_operator)
+              right: (database_reference
+                keyword: (object_type_keyword)
+                table_name: (qualified_name
+                  (identifier)
+                  (identifier))))
+            (assignment_statement
+              left: (identifier)
+              operator: (assignment_operator)
+              right: (database_reference
+                keyword: (object_type_keyword)
+                table_name: (qualified_name
+                  (identifier)
+                  (identifier)))))
+          (end_keyword))))))
+
+================================================================================
+Issue #50: multi-segment, quoted and mixed segments, in a list and a case
+================================================================================
+codeunit 50810 "Probe Use"
+{
+    procedure F1(TableId: Integer): Boolean
+    begin
+        if TableId = Database::Probe.Sales.Customer.Customer then
+            exit(true);
+        if TableId = Database::"Probe"."Sales"."Customer"."P Cust" then
+            exit(true);
+        if TableId in [Database::Probe.Sales.Customer."P Cust", 18] then
+            exit(true);
+        case TableId of
+            DATABASE::Probe.Sales.Customer.Customer:
+                exit(true);
+        end;
+    end;
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (codeunit_declaration
+    (codeunit_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (procedure
+        (procedure_keyword)
+        name: (identifier)
+        parameters: (parameter_list
+          (parameter
+            name: (identifier)
+            type: (type_specification
+              (basic_type))))
+        return_type: (type_specification
+          (basic_type))
+        body: (code_block
+          (begin_keyword)
+          body: (statement_block
+            (if_statement
+              (if_keyword)
+              condition: (comparison_expression
+                left: (identifier)
+                operator: (comparison_operator)
+                right: (database_reference
+                  keyword: (object_type_keyword)
+                  table_name: (qualified_name
+                    (identifier)
+                    (identifier)
+                    (identifier)
+                    (identifier))))
+              (then_keyword)
+              then_branch: (exit_statement
+                (exit_keyword)
+                return_value: (boolean)))
+            (if_statement
+              (if_keyword)
+              condition: (comparison_expression
+                left: (identifier)
+                operator: (comparison_operator)
+                right: (database_reference
+                  keyword: (object_type_keyword)
+                  table_name: (qualified_name
+                    (quoted_identifier)
+                    (quoted_identifier)
+                    (quoted_identifier)
+                    (quoted_identifier))))
+              (then_keyword)
+              then_branch: (exit_statement
+                (exit_keyword)
+                return_value: (boolean)))
+            (if_statement
+              (if_keyword)
+              condition: (in_expression
+                left: (identifier)
+                operator: (in_keyword)
+                right: (list_literal
+                  (database_reference
+                    keyword: (object_type_keyword)
+                    table_name: (qualified_name
+                      (identifier)
+                      (identifier)
+                      (identifier)
+                      (quoted_identifier)))
+                  (integer)))
+              (then_keyword)
+              then_branch: (exit_statement
+                (exit_keyword)
+                return_value: (boolean)))
+            (case_statement
+              (case_keyword)
+              expression: (identifier)
+              (of_keyword)
+              body: (case_body
+                (case_branch
+                  pattern: (database_reference
+                    keyword: (object_type_keyword)
+                    table_name: (qualified_name
+                      (identifier)
+                      (identifier)
+                      (identifier)
+                      (identifier)))
+                  body: (exit_statement
+                    (exit_keyword)
+                    return_value: (boolean))))
+              (end_keyword)))
+          (end_keyword))))))
+
+================================================================================
+Issues #48/#50: a member call after the reference stays a call on it; one name, a number and Enum:: chains unchanged
+================================================================================
+codeunit 50011 U
+{
+    procedure G()
+    var
+        N: Integer;
+        S: Text;
+    begin
+        S := Database::T.ToText();
+        S := Database::KA.T.ToText();
+        S := Codeunit::"KA"."X".ToText();
+        N := Database::T;
+        N := Database::"T";
+        N := Database::18;
+        N := Enum::"E"::"V".AsInteger();
+    end;
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (codeunit_declaration
+    (codeunit_keyword)
+    object_id: (integer)
+    object_name: (identifier)
+    body: (declaration_body
+      (procedure
+        (procedure_keyword)
+        name: (identifier)
+        (var_section
+          (var_keyword)
+          body: (var_body
+            (variable_declaration
+              name: (identifier)
+              type: (type_specification
+                (basic_type)))
+            (variable_declaration
+              name: (identifier)
+              type: (type_specification
+                (text_type
+                  (text_keyword))))))
+        body: (code_block
+          (begin_keyword)
+          body: (statement_block
+            (assignment_statement
+              left: (identifier)
+              operator: (assignment_operator)
+              right: (call_expression
+                function: (member_expression
+                  object: (database_reference
+                    keyword: (object_type_keyword)
+                    table_name: (identifier))
+                  member: (identifier))
+                arguments: (argument_list)))
+            (assignment_statement
+              left: (identifier)
+              operator: (assignment_operator)
+              right: (call_expression
+                function: (member_expression
+                  object: (database_reference
+                    keyword: (object_type_keyword)
+                    table_name: (qualified_name
+                      (identifier)
+                      (identifier)))
+                  member: (identifier))
+                arguments: (argument_list)))
+            (assignment_statement
+              left: (identifier)
+              operator: (assignment_operator)
+              right: (call_expression
+                function: (member_expression
+                  object: (database_reference
+                    keyword: (object_type_keyword)
+                    table_name: (qualified_name
+                      (quoted_identifier)
+                      (quoted_identifier)))
+                  member: (identifier))
+                arguments: (argument_list)))
+            (assignment_statement
+              left: (identifier)
+              operator: (assignment_operator)
+              right: (database_reference
+                keyword: (object_type_keyword)
+                table_name: (identifier)))
+            (assignment_statement
+              left: (identifier)
+              operator: (assignment_operator)
+              right: (database_reference
+                keyword: (object_type_keyword)
+                table_name: (quoted_identifier)))
+            (assignment_statement
+              left: (identifier)
+              operator: (assignment_operator)
+              right: (database_reference
+                keyword: (object_type_keyword)
+                table_name: (integer)))
+            (assignment_statement
+              left: (identifier)
+              operator: (assignment_operator)
+              right: (call_expression
+                function: (member_expression
+                  object: (qualified_enum_value
+                    enum_type: (qualified_enum_value
+                      enum_type: (keyword_identifier
+                        (enum_keyword))
+                      value: (quoted_identifier))
+                    value: (quoted_identifier))
+                  member: (identifier))
+                arguments: (argument_list))))
+          (end_keyword))))))
+
+================================================================================
+Issues #48/#50 known limit: a member call without parentheses reads as part of the name (alc decides by symbol lookup)
+================================================================================
+codeunit 50012 U
+{
+    procedure G()
+    var
+        S: Text;
+    begin
+        S := Database::T.ToText;
+    end;
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (codeunit_declaration
+    (codeunit_keyword)
+    object_id: (integer)
+    object_name: (identifier)
+    body: (declaration_body
+      (procedure
+        (procedure_keyword)
+        name: (identifier)
+        (var_section
+          (var_keyword)
+          body: (var_body
+            (variable_declaration
+              name: (identifier)
+              type: (type_specification
+                (text_type
+                  (text_keyword))))))
+        body: (code_block
+          (begin_keyword)
+          body: (statement_block
+            (assignment_statement
+              left: (identifier)
+              operator: (assignment_operator)
+              right: (database_reference
+                keyword: (object_type_keyword)
+                table_name: (qualified_name
+                  (identifier)
+                  (identifier)))))
+          (end_keyword))))))
+

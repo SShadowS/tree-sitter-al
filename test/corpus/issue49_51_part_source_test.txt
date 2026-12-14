@@ -1,0 +1,176 @@
+================================================================================
+Issue #49: a namespace-qualified part source page and usercontrol add-in are one qualified_name
+================================================================================
+namespace C;
+
+page 50011 P
+{
+    layout
+    {
+        area(Content)
+        {
+            part(Sub; KA.P) { }
+            part("Sub 2"; "KA"."Sales"."P") { }
+            usercontrol(Ctl; KA.Ctl) { }
+            part(Sub3; P) { }
+        }
+    }
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (namespace_declaration
+    (namespace_keyword)
+    name: (namespace_name
+      (identifier)))
+  (page_declaration
+    (page_keyword)
+    object_id: (integer)
+    object_name: (identifier)
+    body: (declaration_body
+      (layout_section
+        (layout_keyword)
+        body: (layout_body
+          (area_section
+            (area_keyword)
+            type: (content_keyword)
+            body: (layout_body
+              (part_section
+                (part_keyword)
+                name: (identifier)
+                source: (qualified_name
+                  (identifier)
+                  (identifier)))
+              (part_section
+                (part_keyword)
+                name: (quoted_identifier)
+                source: (qualified_name
+                  (quoted_identifier)
+                  (quoted_identifier)
+                  (quoted_identifier)))
+              (usercontrol_section
+                (usercontrol_keyword)
+                name: (identifier)
+                source: (qualified_name
+                  (identifier)
+                  (identifier)))
+              (part_section
+                (part_keyword)
+                name: (identifier)
+                source: (identifier)))))))))
+
+================================================================================
+Issue #51: a part source page by number, and the next object stays a table_declaration
+================================================================================
+page 50163 "P Host"
+{
+    SourceTable = "T Host";
+    layout { area(Content) { part("Sub"; 50162) { SubPageLink = Code = field(Code); } } }
+}
+
+table 50164 "T Next"
+{
+    fields { field(1; Id; Code[10]) { } }
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (page_declaration
+    (page_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (property
+        name: (property_name)
+        value: (quoted_identifier))
+      (layout_section
+        (layout_keyword)
+        body: (layout_body
+          (area_section
+            (area_keyword)
+            type: (content_keyword)
+            body: (layout_body
+              (part_section
+                (part_keyword)
+                name: (quoted_identifier)
+                source: (integer)
+                body: (declaration_body
+                  (property
+                    name: (property_name)
+                    value: (link_value_list
+                      (link_value
+                        field: (identifier)
+                        (field_keyword)
+                        value: (identifier))))))))))))
+  (table_declaration
+    (table_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (fields_section
+        (fields_keyword)
+        body: (fields_body
+          (field_declaration
+            (field_keyword)
+            id: (integer)
+            name: (identifier)
+            type: (type_specification
+              (code_type
+                (code_keyword)
+                length: (integer)))))))))
+
+================================================================================
+Issues #49/#51: a part split by #if takes a qualified or numeric source in its arms
+================================================================================
+page 50165 "P Split"
+{
+    layout
+    {
+        area(Content)
+        {
+#if CLEAN25
+            part(Lines; KA.P)
+#else
+            part(Lines; 50162)
+#endif
+            {
+                ApplicationArea = All;
+            }
+        }
+    }
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (page_declaration
+    (page_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (layout_section
+        (layout_keyword)
+        body: (layout_body
+          (area_section
+            (area_keyword)
+            type: (content_keyword)
+            body: (layout_body
+              (preproc_split_part
+                (preproc_if
+                  (preproc_open)
+                  condition: (identifier))
+                (part_keyword)
+                name: (identifier)
+                source: (qualified_name
+                  (identifier)
+                  (identifier))
+                (preproc_else)
+                (part_keyword)
+                name: (identifier)
+                source: (integer)
+                (preproc_endif
+                  (preproc_close))
+                body: (declaration_body
+                  (property
+                    name: (property_name)
+                    value: (identifier)))))))))))
+

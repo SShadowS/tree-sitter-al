@@ -457,3 +457,13 @@ def test_mutation_empty_prefix_split_loses_sibling_either_direction(tmp_path):
     for base, cur, detail in ((real, NoSibling(), "base only"), (NoSibling(), real, "current only")):
         fs = [f for f in rc.delta([tmp_path], base, cur).findings if f.kind == "site-dropped"]
         assert [f.detail for f in fs] == [detail]
+
+
+QUALIFIED_XREF = b"namespace KA;\ncodeunit 50100 U\n{\n    procedure G(): Integer\n    begin\n        exit(Database::KA.T);\n    end;\n}\n"
+
+
+def test_qualified_object_name_is_not_a_relation_but_a_stray_one_is():
+    tree = rc.parser_for(None).parse(QUALIFIED_XREF)
+    assert not rc.check_tree("x", tree, QUALIFIED_XREF)  # issues #48/#50: database_reference > qualified_name
+    stray = rc.check_tree("x", _T(tree, {("qualified_name", b"KA.T"): {"parent": _Fake("code_block")}}), QUALIFIED_XREF)
+    assert [f.kind for f in stray] == ["relation-outside"]

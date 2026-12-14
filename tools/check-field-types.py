@@ -133,13 +133,13 @@ FIELD_INVARIANTS = [
     # implementation_value plus the `implementation_names` reserved set, which
     # keeps `Visible = HideActions = false;` a comparison. Both fields are one
     # name each; the type set is pinned so a widening (a boolean, say) fails
-    # here rather than in a consumer.
+    # here rather than in a consumer. Issue #47: a name may be namespace-qualified.
     inv('implementation_value', 'interface', False, set(), 'FIXED',
         'single-entry mapping now reaches implementation_value (issue #20)',
-        types={'identifier', 'quoted_identifier'}),
+        types={'identifier', 'quoted_identifier', 'qualified_name'}),
     inv('implementation_value', 'implementation', False, set(), 'FIXED',
         'single-entry mapping now reaches implementation_value (issue #20)',
-        types={'identifier', 'quoted_identifier'}),
+        types={'identifier', 'quoted_identifier', 'qualified_name'}),
 
     # case ... else body: field('body', repeat($._statement)) fielded EACH
     # statement in the repeat individually, so 'body' was multiple:true and
@@ -323,9 +323,10 @@ FIELD_INVARIANTS = [
     inv('preproc_split_part', 'name', True, set(), 'FIXED',
         "one name per #if/#elif/#else header; the header's ';' stays unfielded",
         types={'identifier', 'quoted_identifier'}, required=True),
+    # Issues #49/#51: a part source may be qualified or a page number.
     inv('preproc_split_part', 'source', True, set(), 'FIXED',
         "one source per #if/#elif/#else header; the header's ';' stays unfielded",
-        types={'identifier', 'quoted_identifier'}, required=True),
+        types={'identifier', 'quoted_identifier', 'qualified_name', 'integer'}, required=True),
     inv('preproc_split_part', 'body', False, set(), 'FIXED',
         "single shared body after #endif; absent when the braces are empty",
         types={'declaration_body'}, required=False),

@@ -351,6 +351,7 @@
   table_name: [
     (identifier)
     (quoted_identifier)
+    (qualified_name)
   ] @name) @reference.class
 
 ; =============================================================================
