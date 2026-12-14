@@ -1,0 +1,38 @@
+================================================================================
+IMPL-01 keyed Implementation: an integer value is an ERROR (alc AL0107, tools/alc_probe/cases/impl-01/literal-value.al)
+:error
+================================================================================
+enum 50105 E implements IFoo
+{
+    value(0; A)
+    {
+        Implementation = 1;
+    }
+}
+--------------------------------------------------------------------------------
+
+================================================================================
+IMPL-01 keyed Implementation: a bare name without `= Impl` is an ERROR (alc AL0104,AL0107, tools/alc_probe/cases/impl-01/bare-name.al)
+:error
+================================================================================
+enum 50105 E implements IFoo
+{
+    value(0; A)
+    {
+        Implementation = IFoo;
+    }
+}
+--------------------------------------------------------------------------------
+
+================================================================================
+IMPL-01 keyed Implementation: a string implementation is an ERROR (alc AL0104,AL0107, tools/alc_probe/cases/impl-01/pair-string-impl.al)
+:error
+================================================================================
+enum 50105 E implements IFoo
+{
+    value(0; A)
+    {
+        Implementation = IFoo = 'FooImpl';
+    }
+}
+--------------------------------------------------------------------------------

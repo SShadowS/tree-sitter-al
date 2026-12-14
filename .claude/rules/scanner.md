@@ -27,6 +27,8 @@ a `_Static_assert` on `sizeof(depth) >= 4` fails the build if anyone narrows it 
 | `NAMESPACES_PROPERTY_NAME` | `Namespaces` followed by `=` (B4); same fallback | none |
 | `TABLE_RELATION_PROPERTY_NAME` | `TableRelation` followed by `=` (whole word; `ValidateTableRelation` stays `WORD_OTHER`) (B5); same fallback | none |
 | `LINK_PROPERTY_NAME` | one of the six link-family names (`LINK_PROPERTY_NAMES` in `scanner.c`: `ColumnFilter`, `DataItemLink`, `DataItemTableFilter`, `LinkFields`, `RunPageLink`, `SubPageLink`; never a suffix match) followed by `=` (B5b); same fallback | none |
+| `OPTION_MEMBERS_PROPERTY_NAME` | `OptionMembers` followed by `=` (B13, deferred item 37); same fallback | none |
+| `IMPLEMENTATION_PROPERTY_NAME` | one of the compiler's three Implementation names, `Implementation`, `DefaultImplementation`, `UnknownValueImplementation` (whole word; `FooImplementation` stays `WORD_OTHER`), followed by `=` (IMPL-01, deferred item 117.1): the value is an `implementation_value_list` only, so a single qualified pair `NsA."I" = "Impl"` is no longer a comparison; same fallback | none |
 | `DIRECTIVE_EOL` | the ONE `\n` ending an `#if`/`#elif` line, after skipping every extra-space character except `\n` (`is_extra_space`), hidden `_directive_eol`. Valid alone, so it returns without trying other tokens. A lexical newline took the LAST of a run of blank lines; skipping only space and tab left `\f\n` a hidden MISSING. A lone `\r` ends the line too (issue #45): the token is then empty, just past it (a CRLF's token is still its `\n`) | none |
 | `DIRECTIVE_CR_COMMENT` | hidden `_directive_cr_comment`, aliased to `comment`: a trailing `//` comment on an `#if`/`#elif` line that ends at a lone `\r`, `\r` included (issue #45). The comment token takes its `\r`, leaving no line end for `DIRECTIVE_EOL`, so this comment is the line's terminator (`_directive_line_end`); same tree as the LF twin. Valid exactly where `DIRECTIVE_EOL` is; declines for a comment ending at `\n`, `\r\n` or EOF, which the lexer takes as the extra | none |
 | `NEGATIVE_INTEGER` / `NEGATIVE_DECIMAL` | `-1` / `-1.5` as one signed literal, emitted only when `;` `,` `#` or EOF follows; otherwise declines and `-` is unary minus (as lexical tokens `Visible = -1 < X;` ERRORed). Only a `-` commits the block | none |
@@ -37,7 +39,7 @@ a `_Static_assert` on `sizeof(depth) >= 4` fails the build if anyone narrows it 
 **Scan function order:** error recovery guard → ENDIF_MARK → DIRECTIVE_EOL → NEGATIVE_INTEGER/DECIMAL → the
 `#` dispatch (PREPROC_OPEN_BEFORE_ELSE / PREPROC_OPEN / MALFORMED_DIRECTIVE) → VAR_ATTRIBUTE_OPEN →
 identifier dispatch (`BEGIN_KEYWORD` | `PREPROC_SPLIT_BEGIN` | the `end` clause of
-`MALFORMED_DIRECTIVE` | `PREPROC_SPLIT_END` | the five keyed property names / `PROPERTY_NAME` |
+`MALFORMED_DIRECTIVE` | `PREPROC_SPLIT_END` | the seven keyed property names / `PROPERTY_NAME` |
 `CONTINUE_AS_IDENTIFIER`).
 `VAR_ATTRIBUTE_OPEN` runs **before** the identifier tokens: after them, a leading `b` was
 absorbed into a following `[`.
@@ -68,10 +70,10 @@ the live lexer; do not reintroduce anything that does.** Every word goes through
 longest word tested, and a longer word is `WORD_OTHER`.
 
 The keyed property names are emitted in the order CalcFormula → ML → Namespaces →
-TableRelation → Link → generic `PROPERTY_NAME` → decline, each only if `valid_symbols` offers
-it. **Every keyed token must be added to all three guards that list them** (the error-recovery
+TableRelation → Link → OptionMembers → Implementation → generic `PROPERTY_NAME` → decline, each
+only if `valid_symbols` offers it. **Every keyed token must be added to all three guards that list them** (the error-recovery
 all-valid guard, the identifier-dispatch entry guard, the property-block entry guard); missing
-one leaves the token unreachable in some states, and each of B4, B5 and B5b needed all three.
+one leaves the token unreachable in some states, and each of B4, B5, B5b, B13 and IMPL-01 needed all three.
 
 **Do not assert that two symbols are never co-valid without reading
 `ts_external_scanner_states` in `src/parser.c`**: that table is the exhaustive universe of
@@ -107,7 +109,7 @@ every predecessor, so a follower external clones everything it can follow once p
 zero-width `ENDIF_MARK` (valid in one state only) it cost 10,876 states less (C1); `end` as a
 grammar token instead of the external `END_KEYWORD` cost 2,178 less (C3), and the enum was
 renumbered (`PREPROC_SPLIT_BEGIN = 5` … `OPTION_MEMBERS_PROPERTY_NAME = 19`, same order as
-`externals`). A state carrying
+`externals`; later tokens are appended: `DIRECTIVE_CR_COMMENT = 20`, `IMPLEMENTATION_PROPERTY_NAME = 21`). A state carrying
 depth (or any scanner state) moves to a mark like that, never back onto the follower. Mechanism and
 instruments: `docs/state-reduction-method.md`, "External tokens in a follow set bar state merging".
 

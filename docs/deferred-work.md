@@ -4224,7 +4224,13 @@ Issues #47-#51 made a dotted object name one `qualified_name` after `X::` (`data
 or usercontrol `source`, and in a multi-pair `Implementation` / `DefaultImplementation` list; a part source may also be
 a page number. What is left:
 
-1. **A single qualified Implementation pair is a comparison.** `Implementation = KA."I" = "Impl";` parses as
+1. **RESOLVED 2026-12-13 (IMPL-01, `c0b033d3`; probes `18a3f47c`, `tools/alc_probe/cases/impl-01/`).** The three
+   names are keyed (`IMPLEMENTATION_PROPERTY_NAME`), their value is `implementation_value_list` only, and the list
+   left the generic `_property_value`: the pair is an `implementation_value` with `qualified_name` fields, and
+   `Visible = A = B;` is a comparison again. Both `prec.dynamic`s are gone. Production delta: exactly the two
+   `FeatureToUpdateBaseApp.EnumExt.al` sites (BC28.1, BCApps 29.0), wrong before; BC.History and DC byte-identical.
+   Fixtures `test/corpus/impl01_keyed_implementation_test.txt` and its negative twin. The original record:
+   **A single qualified Implementation pair is a comparison.** `Implementation = KA."I" = "Impl";` parses as
    `property_expression` (a comparison of member accesses), not `implementation_value`. Only the property name tells
    it from `StyleExpr = Rec."Related Table ID" = SourceTableId;` (18 production lines of that shape in the four
    corpora), so the dotted name carries `prec.dynamic(-2)` and the comparison wins a one-entry value. Pinned in

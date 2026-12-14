@@ -51,7 +51,8 @@ BASELINE_FILE = Path(__file__).resolve().parent.parent / '.grammar_baseline.json
 # used only through `alias(..., $.property_name)`); the 49th, state review C1: the external
 # `_endif_mark` (shape 1, declared in `externals` at [3], used only in `preproc_endif`); the 50th,
 # issue #44 F1: `preproc_split_paren_close`, a name that exists only as an `alias(..., $.preproc_split_paren_close)`
-# target (verified 2026-11-15)):
+# target (verified 2026-11-15); IMPL-01: the external `_implementation_property_name` (shape 1,
+# declared in `externals` at [21], used only through `alias(..., $.property_name)`)):
 #
 #   1. External scanner tokens (17) — declared in `externals: $ => [...]` and
 #      never given a `name: $ =>` rule body, e.g. `property_name`

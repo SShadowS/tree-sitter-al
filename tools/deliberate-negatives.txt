@@ -15,6 +15,9 @@ option_members_tabledata_keyword_test.txt
 # Keyed OptionMembers (B13, deferred item 37): two members with no separator
 # after conditional members are invalid AL in every configuration (AL0104).
 option_members_keyed_negative_test.txt
+# Keyed Implementation names (IMPL-01, deferred item 117.1): a value that is not a pair
+# list (an integer, a bare name, a string implementation) is AL0107 in alc.
+impl01_keyed_implementation_negative_test.txt
 # Asserts `#` + newline + `pragma` stays an ERROR: whitespace tolerance after
 # `#` is horizontal-only (`[ \t]*`), so a directive may not straddle a line
 # break and swallow the following source.

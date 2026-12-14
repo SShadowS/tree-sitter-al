@@ -175,10 +175,10 @@ the design record with its measurements is `docs/property-families.md`. This lis
 - **Parse structure, don't validate.** Any `Name = Value ;` is a property. Semantic validation
   is a linter's job.
 - **Scanner-keyed names.** `PROPERTY_NAME` tells `identifier =` (property) from `identifier :`
-  (variable) by lookahead. Five property families are keyed by NAME because the compiler parses
+  (variable) by lookahead. Seven property families are keyed by NAME because the compiler parses
   their value with its own grammar and ours cannot tell it from an expression: `CalcFormula`,
-  the 13 ML names, `Namespaces`, `TableRelation`, the six link names (the lists are in
-  `src/scanner.c`). **Key a name only from the compiler's tables, never from a naming pattern**
+  the 13 ML names, `Namespaces`, `TableRelation`, the six link names, `OptionMembers`, the three
+  Implementation names (the lists are in `src/scanner.c`). **Key a name only from the compiler's tables, never from a naming pattern**
   (`FooML` stays generic; fixtures pin it). Each keyed value may be a whole-value `#if`.
 - **One generic `property` rule plus the complex-property rules** (CalcFormula, TableRelation,
   Permissions, link family, view properties, ML, lists, DecimalPlaces, OrderBy, Implementation).
