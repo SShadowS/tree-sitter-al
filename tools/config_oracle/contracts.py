@@ -141,7 +141,7 @@ _BODY_ELEMENT = frozenset({
     "layout_section", "actions_section", "views_section", "analysisviews_section",
     "dataset_section", "requestpage_section", "rendering_section", "elements_section",
     "schema_section", "assembly_declaration", "procedure", "trigger_declaration", "var_section",
-    "attribute_item", "event_declaration", "preproc_split_procedure",
+    "attribute_item", "preproc_split_attribute", "event_declaration", "preproc_split_procedure",
     "preproc_split_procedure_preamble", "preproc_split_trigger_preamble", "preproc_conditional",
     "preproc_split_var_section_tail", "modify_modification",
 })
@@ -479,6 +479,8 @@ register("preproc_split_key", "unsupported")
 register("preproc_split_modify", "unsupported")
 # Issue #44 (F2): per-branch `kind(Name; Source)` header, shared body. milestone 3.
 register("preproc_split_part", "unsupported")
+# Issue #52: an attribute cut by `#if` through its brackets (tail or head form). milestone 3.
+register("preproc_split_attribute", "unsupported")
 # BC 29 family D: with one arm only the #if-taken configuration is valid AL, so lowering the
 # other configuration must report cannot-validate, never a discrepancy. With an `#else` arm
 # (issue #44 F3) every configuration is valid; the node is still not validated. milestone 3.

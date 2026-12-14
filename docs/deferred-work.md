@@ -4189,6 +4189,34 @@ fixed the list inside one header (qualified names, commas, `#if` groups between 
 **Fix shape:** give the interface arm of `_object_header` the same `extends` list (`strictListBody` is inlined per host;
 a second host means a second B7a key set and an oracle `FAMILIES` host). **Owner:** unassigned.
 
+## 116. An attribute cut by `#if` through its brackets: shapes and sites `preproc_split_attribute` does not cover (issue #52)
+
+**Established:** 2026-12-13 (alc 18.0.41, probes in `tools/alc_probe/cases/issue52/`, `--check` clean).
+Issue #52 added `preproc_split_attribute` at object-body level (the `_body_element` choice, before procedures and
+triggers) in two forms: the *tail* form (`[Name`, optionally `(` and `arg ,` shared; every arm completes the attribute)
+and the *head* form (every arm opens it, stopping after the name, after `(` or after `arg ,`, all arms at the same
+kind of point; a shared tail closes it). `#else` is required, as for `preproc_split_paren_close` (item 110 point 4).
+Not covered, each ERRORs (witnesses in `test/corpus/issue52_split_attribute_gap_test.txt`, listed in
+`tools/deliberate-negatives.txt`):
+
+1. **Other sites.** Fields, keys, parameters, enum values, report dataitems and var sections still take only a whole
+   `attribute_item`. A variable attribute `[NonDebuggable #if X ] #else ] #endif Secret: Text;` is accepted by alc in
+   every configuration (`deferred-var-attribute.al`) and ERRORs; it is behind `VAR_ATTRIBUTE_OPEN`, whose lookahead
+   (`var_name_list_follows`) would have to read past the group as well.
+2. **Arms that stop at a different point**: a cut after an argument, the arms starting with `,` or `)`
+   (`[IntegrationEvent(false #if X , false)] #else , true)] #endif`, `gap-arm-after-argument.al`, accepted), or arms
+   of one group stopping at different kinds of point. The tail form would need `preproc_split_paren_close`'s second
+   arm shape (`_paren_close_cont_arm`).
+3. **A group nested in an arm** of a split attribute (`gap-nested-group.al`, accepted).
+4. **Shared text on both sides other than the two forms** (a head-form arm followed by a further cut).
+5. **No `#else`** (`no-else.al`): the configuration that takes no arm leaves the attribute open; alc rejects it
+   (AL0104), so the ERROR is correct; the configuration with the arm alone is valid.
+
+The oracle does not lower the node (`register("preproc_split_attribute", "unsupported")`, milestone 3).
+**Fix shape:** 1 is a second host per site (the arms as in `preproc_split_attribute`, plus the scanner lookahead for
+var sections); 2 and 3 are further arm shapes, each measured for states (the fix cost +291). No production file in
+BC.History has any of these shapes. **Owner:** unassigned.
+
 ## Longer-lived proposals, tracked separately
 
 - [`python-bindings-modernization.md`](python-bindings-modernization.md) — the

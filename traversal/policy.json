@@ -651,6 +651,11 @@
       "arm_boundary": "none",
       "reason": "Line-level directive that is an extra; walk skips it unless include_trivia."
     },
+    "preproc_split_attribute": {
+      "class": "assembler",
+      "arm_boundary": "own-directives",
+      "reason": "Issue #52, registry unsupported (milestone 3); classified by hand: an attribute cut by #if through its brackets, arms are pieces of one attribute (its head or its completion), not complete units."
+    },
     "preproc_split_begin": {
       "class": "token-alias",
       "arm_boundary": "none",

@@ -1,0 +1,91 @@
+================================================================================
+Issue 52 gap: the cut is after an argument, the arms start with `,`
+:error
+--
+DELIBERATE NEGATIVE (gap witness, listed in tools/deliberate-negatives.txt): valid
+AL the parser ERRORs on, on purpose (docs/deferred-work.md item 116): an attribute's
+arms stop at a point preproc_split_attribute does not cover. alc accepts every
+configuration: tools/alc_probe/cases/issue52/gap-arm-after-argument.al. The ERROR is
+the assertion.
+================================================================================
+codeunit 50100 "Sample"
+{
+    [IntegrationEvent(false
+#if OLD
+    , false)]
+#else
+    , true)]
+#endif
+    procedure OnSample()
+    begin
+    end;
+}
+--------------------------------------------------------------------------------
+
+================================================================================
+Issue 52 gap: a group nested in the arm of a split attribute
+:error
+--
+DELIBERATE NEGATIVE (gap witness, docs/deferred-work.md item 116). alc accepts every
+configuration: tools/alc_probe/cases/issue52/gap-nested-group.al.
+================================================================================
+codeunit 50100 "Sample"
+{
+    [IntegrationEvent(
+#if OLD
+#if NEW
+    false, false)]
+#else
+    false, true)]
+#endif
+#else
+    true, false)]
+#endif
+    procedure OnSample()
+    begin
+    end;
+}
+--------------------------------------------------------------------------------
+
+================================================================================
+Issue 52 gap: a variable attribute cut by #if (object-body level only)
+:error
+--
+DELIBERATE NEGATIVE (gap witness, docs/deferred-work.md item 116). alc accepts every
+configuration: tools/alc_probe/cases/issue52/deferred-var-attribute.al.
+================================================================================
+codeunit 50100 "Sample"
+{
+    procedure Main()
+    var
+        [NonDebuggable
+#if OLD
+        ]
+#else
+        ]
+#endif
+        Secret: Text;
+    begin
+        Secret := 'x';
+    end;
+}
+--------------------------------------------------------------------------------
+
+================================================================================
+Issue 52 negative: no else arm, one configuration leaves the attribute open
+:error
+--
+alc rejects the configuration without OLD (AL0104):
+tools/alc_probe/cases/issue52/no-else.al. The ERROR is correct.
+================================================================================
+codeunit 50100 "Sample"
+{
+    [IntegrationEvent(
+#if OLD
+    false, false)]
+#endif
+    procedure OnSample()
+    begin
+    end;
+}
+--------------------------------------------------------------------------------

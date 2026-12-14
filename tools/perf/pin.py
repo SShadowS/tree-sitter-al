@@ -72,7 +72,10 @@ def topology():
 def choose_pin(topo):
     """-> (cpu, why). The first logical CPU of the SECOND physical core of the largest-L3 CCD."""
     if not topo:
-        return 0, "topology unreadable on this platform: logical CPU 0"
+        # Inside `taskset` (server1 gives each project its own cores) CPU 0 is another project's.
+        allowed = sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else [0]
+        cpu = allowed[1] if len(allowed) > 1 else allowed[0]
+        return cpu, f"topology unreadable on this platform: logical CPU {cpu}, second of the allowed set {allowed}"
     ccd = topo["ccds"][0]
     cores = ccd["smt_pairs"]
     core = cores[1] if len(cores) > 1 else cores[0]

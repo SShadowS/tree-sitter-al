@@ -855,6 +855,10 @@ module.exports = grammar({
   ],
 
   conflicts: $ => [
+    // Issue #52: `[A(x, • #if`: a split attribute's shared head vs a group in a
+    // plain attribute's argument list; the arm (`)]` or not) decides.
+    [$.attribute_argument_list, $._split_attribute_args_lead],
+    [$._split_attribute_args_lead],
     // B7b-2 Phase A (spec execution amendments, Task 3 conflict delta and Task 4).
     // `#if` after a root tail's #endif: a consecutive tail (the last child of
     // the tail before it) vs the host's own groups that follow.
@@ -1772,6 +1776,8 @@ module.exports = grammar({
       $.trigger_declaration,
       $.var_section,
       $.attribute_item,
+      // Issue #52: an attribute whose brackets are cut by #if
+      $.preproc_split_attribute,
       // ControlAddIn event declarations
       $.event_declaration,
       // Preprocessor-split procedure: header variants in #if/#else, shared body
@@ -5956,6 +5962,42 @@ module.exports = grammar({
     ),
 
     ...strictConditionalList('attribute_args', $ => $._attribute_argument, ','),
+
+    // Issue #52: an attribute cut by `#if` through its brackets, at object-body level
+    // (alc accepts every configuration, tools/alc_probe/cases/issue52/). Two forms:
+    //   tail: `[Name(a, #if X b)] #else c)] #endif`  shared head, every arm completes it
+    //   head: `#if X [N1(a, #else [N2(b, #endif c)]`  arms open it, a shared tail closes it
+    // Each arm, and the shared part, stops after the name, after `(`, or after `arg ,`;
+    // all arms of one group stop at the same kind of point. Arguments read as
+    // attribute_argument_list per arm; a list before a cut keeps its trailing `,` inside
+    // the node (decided after the `,` is shifted, as _argument_branch_run does). `#else`
+    // is required, as in preproc_split_paren_close: a configuration that takes no arm
+    // leaves the attribute open. Not covered (deferred item 116): arms that stop at
+    // different points, a group nested in an arm, other sites than the object body.
+    // The fielded pieces are written in place (not hidden rules) so their fields are
+    // declared on this node.
+    preproc_split_attribute: $ => {
+      const head = seq('[', field('name', $.identifier));
+      const lead = alias($._split_attribute_args_lead, $.attribute_argument_list);
+      // What completes an attribute cut after its name; after `(` and after `arg ,`
+      // it is _split_attribute_open_arm / _split_attribute_args_arm.
+      const nameArm = seq(optional(field('arguments', $.attribute_arguments)), ']');
+      return prec(25, choice(
+        // tail form
+        seq(head, choice(
+          parenClose($, nameArm),
+          seq('(', parenClose($, $._split_attribute_open_arm)),
+          seq('(', lead, parenClose($, $._split_attribute_args_arm)),
+        )),
+        // head form: the arms open it, stopping at the same three points
+        seq(parenClose($, head), nameArm),
+        seq(parenClose($, seq(head, '(')), $._split_attribute_open_arm),
+        seq(parenClose($, seq(head, '(', lead)), $._split_attribute_args_arm),
+      ));
+    },
+    _split_attribute_open_arm: $ => seq(optional($.attribute_argument_list), ')', ']'),
+    _split_attribute_args_arm: $ => seq($.attribute_argument_list, ')', ']'),
+    _split_attribute_args_lead: $ => seq(...strictListBody($, 'attribute_args', ','), ','),
 
     _attribute_argument: $ => choice(
       $.boolean,

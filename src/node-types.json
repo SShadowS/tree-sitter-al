@@ -351,6 +351,10 @@
           "named": true
         },
         {
+          "type": "preproc_split_attribute",
+          "named": true
+        },
+        {
           "type": "preproc_split_modify",
           "named": true
         },
@@ -4195,6 +4199,10 @@
           "named": true
         },
         {
+          "type": "preproc_split_attribute",
+          "named": true
+        },
+        {
           "type": "preproc_split_permissions_property",
           "named": true
         },
@@ -4575,6 +4583,10 @@
           "named": true
         },
         {
+          "type": "preproc_split_attribute",
+          "named": true
+        },
+        {
           "type": "preproc_split_permissions_property",
           "named": true
         },
@@ -4767,6 +4779,10 @@
         },
         {
           "type": "preproc_conditional",
+          "named": true
+        },
+        {
+          "type": "preproc_split_attribute",
           "named": true
         },
         {
@@ -7624,6 +7640,10 @@
           "named": true
         },
         {
+          "type": "preproc_split_attribute",
+          "named": true
+        },
+        {
           "type": "preproc_split_permissions_property",
           "named": true
         },
@@ -8635,6 +8655,10 @@
         },
         {
           "type": "preproc_conditional_layout_mixed",
+          "named": true
+        },
+        {
+          "type": "preproc_split_attribute",
           "named": true
         },
         {
@@ -11430,6 +11454,10 @@
           "named": true
         },
         {
+          "type": "preproc_split_attribute",
+          "named": true
+        },
+        {
           "type": "preproc_split_permissions_property",
           "named": true
         },
@@ -12185,6 +12213,10 @@
         },
         {
           "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_split_attribute",
           "named": true
         },
         {
@@ -13158,6 +13190,10 @@
         },
         {
           "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_split_attribute",
           "named": true
         },
         {
@@ -14602,6 +14638,10 @@
           "named": true
         },
         {
+          "type": "preproc_split_attribute",
+          "named": true
+        },
+        {
           "type": "preproc_split_permissions_property",
           "named": true
         },
@@ -14789,6 +14829,10 @@
         },
         {
           "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_split_attribute",
           "named": true
         },
         {
@@ -15714,6 +15758,10 @@
         },
         {
           "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_split_attribute",
           "named": true
         },
         {
@@ -16672,6 +16720,58 @@
         },
         {
           "type": "preproc_pragma_only",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "preproc_split_attribute",
+    "named": true,
+    "fields": {
+      "arguments": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "attribute_arguments",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "attribute_argument_list",
+          "named": true
+        },
+        {
+          "type": "preproc_elif",
+          "named": true
+        },
+        {
+          "type": "preproc_else",
+          "named": true
+        },
+        {
+          "type": "preproc_endif",
+          "named": true
+        },
+        {
+          "type": "preproc_if",
           "named": true
         }
       ]
@@ -23406,6 +23506,10 @@
           "named": true
         },
         {
+          "type": "preproc_split_attribute",
+          "named": true
+        },
+        {
           "type": "preproc_split_permissions_property",
           "named": true
         },
@@ -24194,6 +24298,10 @@
         },
         {
           "type": "preproc_conditional_query",
+          "named": true
+        },
+        {
+          "type": "preproc_split_attribute",
           "named": true
         },
         {
@@ -25181,6 +25289,10 @@
         },
         {
           "type": "preproc_conditional_report",
+          "named": true
+        },
+        {
+          "type": "preproc_split_attribute",
           "named": true
         },
         {
@@ -29048,6 +29160,10 @@
         },
         {
           "type": "preproc_conditional_xmlport",
+          "named": true
+        },
+        {
+          "type": "preproc_split_attribute",
           "named": true
         },
         {
