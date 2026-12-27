@@ -181,6 +181,19 @@ def test_extracts_object_identity_for_extension_and_interface_declarations(al_la
         ], source
 
 
+def test_object_named_inside_an_if_group_reads_its_first_branch(al_language, al_parser):
+    cases = [
+        (b"table 50100\n#if A\nT1\n#else\nT2\n#endif\n{ }", "table_declaration", "50100", "T1"),
+        (b"table\n#if A\n50100 T1\n#else\n50101 T2\n#endif\n{ }", "table_declaration", "50100", "T1"),
+        (b"interface\n#if A\nI1\n#else\nI2\n#endif\n{ }", "interface_declaration", None, "I1"),
+    ]
+    for source, expected_type, expected_id, expected_name in cases:
+        result = inventory.extract(al_language, al_parser.parse(source), source)
+        assert result["objects"] == [
+            {"type": expected_type, "id": expected_id, "name": expected_name}
+        ], source
+
+
 def test_inventory_scm_covers_every_object_bearing_declaration_type(node_types):
     """Guards against Important-A-class regressions going forward: every
     node type node-types.json gives an `object_name` field must have a
