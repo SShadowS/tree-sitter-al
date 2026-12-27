@@ -1,0 +1,460 @@
+================================================================================
+Split header parts: the object name
+================================================================================
+
+table 50100
+#if A
+"Depot"
+#else
+"Depot Old"
+#endif
+{
+    fields { field(1; "Code"; Code[10]) { } }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (table_declaration
+    (table_keyword)
+    object_id: (integer)
+    object_name: (preproc_conditional_object_name
+      (preproc_if
+        (preproc_open)
+        condition: (identifier))
+      object_name: (quoted_identifier)
+      (preproc_else)
+      object_name: (quoted_identifier)
+      (preproc_endif
+        (preproc_close)))
+    body: (declaration_body
+      (fields_section
+        (fields_keyword)
+        body: (fields_body
+          (field_declaration
+            (field_keyword)
+            id: (integer)
+            name: (quoted_identifier)
+            type: (type_specification
+              (code_type
+                (code_keyword)
+                length: (integer)))))))))
+
+================================================================================
+Split header parts: the object name in an #elif chain, implements after it
+================================================================================
+
+interface IFoo { procedure P(); }
+codeunit 50100
+#if A
+"C1"
+#elif B
+C2
+#else
+"C3"
+#endif
+implements IFoo
+{
+    procedure P() begin end;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier)
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix))))
+  (codeunit_declaration
+    (codeunit_keyword)
+    object_id: (integer)
+    object_name: (preproc_conditional_object_name
+      (preproc_if
+        (preproc_open)
+        condition: (identifier))
+      object_name: (quoted_identifier)
+      (preproc_elif
+        condition: (identifier))
+      object_name: (identifier)
+      (preproc_else)
+      object_name: (quoted_identifier)
+      (preproc_endif
+        (preproc_close)))
+    (implements_clause
+      (implements_keyword)
+      interface: (identifier))
+    body: (declaration_body
+      (procedure
+        (procedure_keyword)
+        name: (identifier)
+        body: (code_block
+          (begin_keyword)
+          (end_keyword))))))
+
+================================================================================
+Split header parts: an interface name, extends after it
+================================================================================
+
+interface IBase { procedure P(); }
+interface
+#if A
+"I1"
+#else
+"I2"
+#endif
+extends IBase
+{
+    procedure Q();
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier)
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix))))
+  (interface_declaration
+    (interface_keyword)
+    object_name: (preproc_conditional_object_name
+      (preproc_if
+        (preproc_open)
+        condition: (identifier))
+      object_name: (quoted_identifier)
+      (preproc_else)
+      object_name: (quoted_identifier)
+      (preproc_endif
+        (preproc_close)))
+    (extends_keyword)
+    extends_interface: (identifier)
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix)))))
+
+================================================================================
+Split header parts: an extension name
+================================================================================
+
+tableextension 50110
+#if A
+"E1"
+#else
+"E2"
+#endif
+extends "T1"
+{
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (tableextension_declaration
+    (tableextension_keyword)
+    object_id: (integer)
+    object_name: (preproc_conditional_object_name
+      (preproc_if
+        (preproc_open)
+        condition: (identifier))
+      object_name: (quoted_identifier)
+      (preproc_else)
+      object_name: (quoted_identifier)
+      (preproc_endif
+        (preproc_close)))
+    (extends_keyword)
+    base_object: (quoted_identifier)))
+
+================================================================================
+Split header parts: number and name
+================================================================================
+
+table
+#if A
+50100 "Depot"
+#else
+50101 "Depot Old"
+#endif
+{
+    fields { field(1; "Code"; Code[10]) { } }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (table_declaration
+    (table_keyword)
+    (preproc_conditional_object_id_name
+      (preproc_if
+        (preproc_open)
+        condition: (identifier))
+      object_id: (integer)
+      object_name: (quoted_identifier)
+      (preproc_else)
+      object_id: (integer)
+      object_name: (quoted_identifier)
+      (preproc_endif
+        (preproc_close)))
+    body: (declaration_body
+      (fields_section
+        (fields_keyword)
+        body: (fields_body
+          (field_declaration
+            (field_keyword)
+            id: (integer)
+            name: (quoted_identifier)
+            type: (type_specification
+              (code_type
+                (code_keyword)
+                length: (integer)))))))))
+
+================================================================================
+Split header parts: an extension's number and name
+================================================================================
+
+tableextension
+#if A
+50110 "E1"
+#else
+50111 "E2"
+#endif
+extends "T1"
+{
+    fields { field(50110; X; Integer) { } }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (tableextension_declaration
+    (tableextension_keyword)
+    (preproc_conditional_object_id_name
+      (preproc_if
+        (preproc_open)
+        condition: (identifier))
+      object_id: (integer)
+      object_name: (quoted_identifier)
+      (preproc_else)
+      object_id: (integer)
+      object_name: (quoted_identifier)
+      (preproc_endif
+        (preproc_close)))
+    (extends_keyword)
+    base_object: (quoted_identifier)
+    body: (declaration_body
+      (fields_section
+        (fields_keyword)
+        body: (fields_body
+          (field_declaration
+            (field_keyword)
+            id: (integer)
+            name: (identifier)
+            type: (type_specification
+              (basic_type))))))))
+
+================================================================================
+Split header parts: header and opening brace
+================================================================================
+
+#if A
+table 50100 "Depot" {
+#else
+table 50100 "Depot Old" {
+#endif
+    fields { field(1; "Code"; Code[10]) { } }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (preproc_split_declaration
+    (preproc_if
+      (preproc_open)
+      condition: (identifier))
+    (table_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (preproc_else)
+    (table_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (preproc_endif
+      (preproc_close))
+    body: (declaration_body
+      (fields_section
+        (fields_keyword)
+        body: (fields_body
+          (field_declaration
+            (field_keyword)
+            id: (integer)
+            name: (quoted_identifier)
+            type: (type_specification
+              (code_type
+                (code_keyword)
+                length: (integer)))))))))
+
+================================================================================
+Split header parts: opening brace, #elif chain of two object kinds, empty body
+================================================================================
+
+#if A
+codeunit 50100 "C" {
+#elif B
+tableextension 50110 "E" extends "T1" {
+#else
+codeunit 50101 "D" {
+#endif
+}
+codeunit 50102 "After" { }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (preproc_split_declaration
+    (preproc_if
+      (preproc_open)
+      condition: (identifier))
+    (codeunit_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (preproc_elif
+      condition: (identifier))
+    (tableextension_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (extends_keyword)
+    base_object: (quoted_identifier)
+    (preproc_else)
+    (codeunit_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (preproc_endif
+      (preproc_close)))
+  (codeunit_declaration
+    (codeunit_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)))
+
+================================================================================
+Split header parts: extends and the base
+================================================================================
+
+tableextension 50110 "Depot Ext"
+#if A
+extends "T1"
+#else
+extends "T2"
+#endif
+{
+    fields { field(50110; "Bay"; Code[10]) { } }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (tableextension_declaration
+    (tableextension_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (preproc_conditional_base_clause
+      (preproc_if
+        (preproc_open)
+        condition: (identifier))
+      (extends_keyword)
+      base_object: (quoted_identifier)
+      (preproc_else)
+      (extends_keyword)
+      base_object: (quoted_identifier)
+      (preproc_endif
+        (preproc_close)))
+    body: (declaration_body
+      (fields_section
+        (fields_keyword)
+        body: (fields_body
+          (field_declaration
+            (field_keyword)
+            id: (integer)
+            name: (quoted_identifier)
+            type: (type_specification
+              (code_type
+                (code_keyword)
+                length: (integer)))))))))
+
+================================================================================
+Split header parts: extends and the base in an #elif chain, one by number
+================================================================================
+
+tableextension 50110 "E"
+#if A
+extends 50101
+#elif B
+extends "T2"
+#else
+extends T1
+#endif
+{
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (tableextension_declaration
+    (tableextension_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (preproc_conditional_base_clause
+      (preproc_if
+        (preproc_open)
+        condition: (identifier))
+      (extends_keyword)
+      base_object: (integer)
+      (preproc_elif
+        condition: (identifier))
+      (extends_keyword)
+      base_object: (quoted_identifier)
+      (preproc_else)
+      (extends_keyword)
+      base_object: (identifier)
+      (preproc_endif
+        (preproc_close)))))
+
+================================================================================
+Split header parts: a permission set extension's extends and base
+================================================================================
+
+permissionsetextension 50110 "E"
+#if A
+extends "P1"
+#else
+extends "P2"
+#endif
+{
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (permissionsetextension_declaration
+    (permissionsetextension_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (preproc_conditional_base_clause
+      (preproc_if
+        (preproc_open)
+        condition: (identifier))
+      (extends_keyword)
+      base_object: (quoted_identifier)
+      (preproc_else)
+      (extends_keyword)
+      base_object: (quoted_identifier)
+      (preproc_endif
+        (preproc_close)))))
+

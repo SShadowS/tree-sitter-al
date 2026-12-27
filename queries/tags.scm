@@ -123,6 +123,19 @@
     (quoted_identifier)
   ] @name) @definition.class
 
+; An object named once per #if arm
+(preproc_conditional_object_name
+  object_name: [
+    (identifier)
+    (quoted_identifier)
+  ] @name) @definition.class
+
+(preproc_conditional_object_id_name
+  object_name: [
+    (identifier)
+    (quoted_identifier)
+  ] @name) @definition.class
+
 ; =============================================================================
 ; Procedure and Trigger Definitions
 ; =============================================================================

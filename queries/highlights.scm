@@ -610,6 +610,22 @@
     (quoted_identifier)
   ] @type.definition)
 
+; Parts of a header in #if arms: the name, or the number and the name
+(preproc_conditional_object_name
+  object_name: [
+    (identifier)
+    (quoted_identifier)
+  ] @type.definition)
+
+(preproc_conditional_object_id_name
+  object_id: (integer) @constant)
+
+(preproc_conditional_object_id_name
+  object_name: [
+    (identifier)
+    (quoted_identifier)
+  ] @type.definition)
+
 ; Split declarations (preprocessor-split object headers)
 (preproc_split_declaration
   object_id: (integer) @constant)
