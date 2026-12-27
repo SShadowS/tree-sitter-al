@@ -207,6 +207,7 @@
       "arm_boundary": "own-directives",
       "hosts": {
         "interface_declaration:<children>": "strict-list",
+        "preproc_split_declaration:<children>": "strict-list",
         "preproc_conditional_extends:<children>": "strict-list"
       },
       "reason": "B7b-1 strict list (issue #43): arms are alternative runs of interface parents and separators in one `extends` list; registry branch-select with host policy strict-list (config_oracle conditional_lists)."

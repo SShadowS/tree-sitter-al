@@ -183,6 +183,28 @@ function strictListBody($, family, sep) {
   return [$[E], repeat(seq(sep, $[E]))];
 }
 
+// The `#if` group of a preproc_split_declaration, each arm one `header`:
+// #if A header #elif B header #else header #endif, or #else #if ... #endif #endif.
+function splitHeaders($, header) {
+  return seq(
+    $.preproc_if,
+    header,
+    repeat(seq($.preproc_elif, header)),
+    optional(seq($.preproc_else, choice(
+      header,
+      // Nested: #else #if ... #endif
+      seq(
+        $.preproc_if,
+        header,
+        repeat(seq($.preproc_elif, header)),
+        optional(seq($.preproc_else, header)),
+        $.preproc_endif,
+      ),
+    ))),
+    $.preproc_endif,
+  );
+}
+
 // B7b-1d (item 46, docs/superpowers/specs/2026-11-10-b7b-1d-label-tails-design.md): a
 // label's text and comma-led attribute tail, written into the host in place of the old
 // value + repeat. The text is first and positional (POSITIONAL_FIRST in the B7a generator),
@@ -1374,6 +1396,8 @@ module.exports = grammar({
     // preproc_conditional_impl_values], went too (the implementation list is keyed).
     [$.preproc_conditional_controladdin, $.preproc_conditional],
     [$.procedure, $.interface_procedure_suffix],
+    // Issue #46: an interface header in a split group, all interfaces or mixed kinds.
+    [$._object_header, $.preproc_split_declaration],
     // _procedure_tail (and its _procedure_regular_tail arm) is the text after a
     // signature, shared by procedure and preproc_split_procedure. It inherits
     // procedure's `procedure P();` vs interface_procedure ambiguity, hence
@@ -1584,23 +1608,12 @@ module.exports = grammar({
     // Preprocessor-split object declaration:
     // #if ... codeunit 1 "Name" implements A #else codeunit 1 "Name" implements B #endif { body }
     // Also handles nested: #if A header1 #else #if B header2 #else header3 #endif #endif { body }
-    preproc_split_declaration: $ => prec(25, seq(
-      $.preproc_if,
-      $._object_header,
-      repeat(seq($.preproc_elif, $._object_header)),
-      optional(seq($.preproc_else, choice(
-        $._object_header,
-        // Nested: #else #if ... #endif
-        seq(
-          $.preproc_if,
-          $._object_header,
-          repeat(seq($.preproc_elif, $._object_header)),
-          optional(seq($.preproc_else, $._object_header)),
-          $.preproc_endif,
-        ),
-      ))),
-      $.preproc_endif,
-      $._declaration_body_block
+    // Issue #46: a header group of interfaces only has an interface's body (bodiless procedures);
+    // a group that mixes kinds (alc accepts `#if X codeunit 1 A #else interface B #endif { }`) keeps
+    // the plain one. Which it is shows only at the last arm, so both readings run until then.
+    preproc_split_declaration: $ => prec(25, choice(
+      seq(splitHeaders($, $._object_header), $._declaration_body_block),
+      prec.dynamic(1, seq(splitHeaders($, $._interface_header), $._interface_body_block)),
     )),
 
     // Object header without body (used in preproc split declarations)
@@ -1615,7 +1628,9 @@ module.exports = grammar({
       seq($.permissionsetextension_keyword,
         field('object_id', $.integer), field('object_name', $._identifier_or_quoted), $.extends_keyword,
         field('base_object', _base_object($, 'permissionsetextension'))),
-      seq($.interface_keyword, field('object_name', $._identifier_or_quoted)),
+      // preproc_split_declaration's own precedence, or its all-interface reading wins statically
+      // and `#if X interface A #else codeunit 1 B #endif { }` ERRORs.
+      prec(25, $._interface_header),
     ),
 
     // --- With ID, no extends ---
@@ -1699,7 +1714,9 @@ module.exports = grammar({
 
     // --- Interface (without ID, optional extends) ---
 
-    interface_declaration: $ => seq(
+    interface_declaration: $ => seq($._interface_header, $._interface_body_block),
+    // Shared by interface_declaration and a header torn across #if arms (issue #46).
+    _interface_header: $ => seq(
       $.interface_keyword,
       field('object_name', $._identifier_or_quoted),
       optional(seq(
@@ -1720,6 +1737,8 @@ module.exports = grammar({
       // Keeping it turned a compiler error into a clean parse and left a
       // permanently-empty field in node-types.json. See
       // test/corpus/interface_access_negative_test.txt, which pins the ERROR.
+    ),
+    _interface_body_block: $ => seq(
       '{',
       optional(field('body', $.interface_body)),
       '}'

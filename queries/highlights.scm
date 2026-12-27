@@ -862,6 +862,13 @@
     (qualified_name)
   ] @type)
 
+(preproc_split_declaration
+  extends_interface: [
+    (identifier)
+    (quoted_identifier)
+    (qualified_name)
+  ] @type)
+
 (preproc_conditional_extends
   extends_interface: [
     (identifier)

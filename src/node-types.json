@@ -18935,6 +18935,28 @@
           {
             "type": "declaration_body",
             "named": true
+          },
+          {
+            "type": "interface_body",
+            "named": true
+          }
+        ]
+      },
+      "extends_interface": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "qualified_name",
+            "named": true
+          },
+          {
+            "type": "quoted_identifier",
+            "named": true
           }
         ]
       },
@@ -19005,6 +19027,10 @@
         },
         {
           "type": "permissionsetextension_keyword",
+          "named": true
+        },
+        {
+          "type": "preproc_conditional_extends",
           "named": true
         },
         {
