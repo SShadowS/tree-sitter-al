@@ -510,6 +510,7 @@ register("preproc_conditional_base_object", "branch-select", "tools.config_oracl
          arm={"identifier", "quoted_identifier", "qualified_name", "integer"})
 register("preproc_conditional_extends", "branch-select", _LIST_RUN,
          hosts={"interface_declaration:<children>": "strict-list",
+                "preproc_split_declaration:<children>": "strict-list",
                 "preproc_conditional_extends:<children>": "strict-list"},
          # strictConditionalList('extends', field('extends_interface', _object_name_ref), ',') (issue #43).
          arm={"identifier", "quoted_identifier", "qualified_name", ",", "preproc_conditional_extends"})

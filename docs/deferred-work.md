@@ -4179,7 +4179,13 @@ shapes; before building any of these, ask for the count per shape once a build w
 
 **Owner:** unassigned.
 
-## 115. A split interface header with `extends` ERRORs; alc accepts it (pre-existing, found in issue #43's review)
+## 115. A split interface header with `extends` ERRORs; alc accepts it (pre-existing, found in issue #43's review) — RESOLVED 2026-12-25
+
+**Resolved** (issue #46; probes `tools/alc_probe/cases/issue46/`, fixture `test/corpus/issue_46_split_interface_extends_test.txt`).
+`_interface_header`, `extends` list included, is one rule shared by `interface_declaration` and the split header. A second defect
+sat behind it: a split interface's body was a `declaration_body`, which has no bodiless procedure, so `procedure S(): Integer;`
+ERRORed with or without `extends`. A header group of interfaces only now has an `interface_body`; a group that mixes kinds (alc
+accepts `#if X codeunit 50100 A #else interface B #endif { }`) keeps `declaration_body`. The original finding follows.
 
 **Established:** 2026-11-18 (alc 18.0.41, probe `tools/alc_probe/cases/issues43/i43_split_header_extends.al`, `--check`
 clean: accepts both configurations, split and flat; `tree-sitter parse` gives 3 ERROR/MISSING nodes, identical on main).

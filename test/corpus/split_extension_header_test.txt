@@ -348,3 +348,90 @@ codeunit 50111 "F"
           (begin_keyword)
           (end_keyword))))))
 
+================================================================================
+Split extension header: two interface header groups, an interface's body (with #46)
+================================================================================
+
+interface "Base"
+{
+    procedure Q();
+}
+#if A
+interface "I" extends "Base"
+#endif
+#if not A
+interface "I"
+#endif
+{
+    procedure P();
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (interface_declaration
+    (interface_keyword)
+    object_name: (quoted_identifier)
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix))))
+  (preproc_split_declaration
+    (preproc_if
+      (preproc_open)
+      condition: (identifier))
+    (interface_keyword)
+    object_name: (quoted_identifier)
+    (extends_keyword)
+    extends_interface: (quoted_identifier)
+    (preproc_endif
+      (preproc_close))
+    (preproc_if
+      (preproc_open)
+      condition: (preproc_not_expression
+        (identifier)))
+    (interface_keyword)
+    object_name: (quoted_identifier)
+    (preproc_endif
+      (preproc_close))
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix)))))
+
+================================================================================
+Split extension header: an interface group and a codeunit group (with #46)
+================================================================================
+
+#if A
+interface "I"
+#endif
+#if not A
+codeunit 50110 "C"
+#endif
+{
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (preproc_split_declaration
+    (preproc_if
+      (preproc_open)
+      condition: (identifier))
+    (interface_keyword)
+    object_name: (quoted_identifier)
+    (preproc_endif
+      (preproc_close))
+    (preproc_if
+      (preproc_open)
+      condition: (preproc_not_expression
+        (identifier)))
+    (codeunit_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (preproc_endif
+      (preproc_close))))
+

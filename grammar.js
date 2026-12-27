@@ -740,8 +740,10 @@ function baseObjectGroup($, keyword_name) {
 
 // The `#if` group of a preproc_split_declaration, each arm one `header`:
 // #if A header #elif B header #else header #endif, or #else #if ... #endif #endif.
+// The rule's own precedence is repeated here because repeat1 makes the group a rule of its own
+// without it; _object_header then wins statically and the all-interface reading is never tried.
 function splitHeaders($, header) {
-  return seq(
+  return prec(25, seq(
     $.preproc_if,
     header,
     repeat(seq($.preproc_elif, header)),
@@ -757,7 +759,7 @@ function splitHeaders($, header) {
       ),
     ))),
     $.preproc_endif,
-  );
+  ));
 }
 
 // One element of a dataset section, also of each arm of its #if groups.
@@ -1437,6 +1439,8 @@ module.exports = grammar({
     // preproc_conditional_impl_values], went too (the implementation list is keyed).
     [$.preproc_conditional_controladdin, $.preproc_conditional],
     [$.procedure, $.interface_procedure_suffix],
+    // Issue #46: an interface header in a split group, all interfaces or mixed kinds.
+    [$._object_header, $.preproc_split_declaration],
     // _procedure_tail (and its _procedure_regular_tail arm) is the text after a
     // signature, shared by procedure and preproc_split_procedure. It inherits
     // procedure's `procedure P();` vs interface_procedure ambiguity, hence
@@ -1652,9 +1656,12 @@ module.exports = grammar({
     // Also handles nested: #if A header1 #else #if B header2 #else header3 #endif #endif { body }
     // Several groups in a row are the headers of one object, each for its own build:
     // #if A header1 #endif #if not A header2 #endif { body }
-    preproc_split_declaration: $ => prec(25, seq(
-      repeat1(splitHeaders($, $._object_header)),
-      $._declaration_body_block
+    // Issue #46: header groups of interfaces only have an interface's body (bodiless procedures);
+    // groups that mix kinds (alc accepts `#if X codeunit 1 A #else interface B #endif { }`) keep
+    // the plain one. Which it is shows only at the last arm, so both readings run until then.
+    preproc_split_declaration: $ => prec(25, choice(
+      seq(repeat1(splitHeaders($, $._object_header)), $._declaration_body_block),
+      prec.dynamic(1, seq(repeat1(splitHeaders($, $._interface_header)), $._interface_body_block)),
     )),
 
     // Object header without body (used in preproc split declarations)
@@ -1669,7 +1676,9 @@ module.exports = grammar({
       seq($.permissionsetextension_keyword,
         field('object_id', $.integer), field('object_name', $._identifier_or_quoted), $.extends_keyword,
         field('base_object', _base_object($, 'permissionsetextension'))),
-      seq($.interface_keyword, field('object_name', $._identifier_or_quoted)),
+      // preproc_split_declaration's own precedence, or its all-interface reading wins statically
+      // and `#if X interface A #else codeunit 1 B #endif { }` ERRORs.
+      prec(25, $._interface_header),
     ),
 
     // The base of an extension chosen by #if (_base_slot). The second takes no number.
@@ -1757,7 +1766,9 @@ module.exports = grammar({
 
     // --- Interface (without ID, optional extends) ---
 
-    interface_declaration: $ => seq(
+    interface_declaration: $ => seq($._interface_header, $._interface_body_block),
+    // Shared by interface_declaration and a header torn across #if arms (issue #46).
+    _interface_header: $ => seq(
       $.interface_keyword,
       field('object_name', $._identifier_or_quoted),
       optional(seq(
@@ -1778,6 +1789,8 @@ module.exports = grammar({
       // Keeping it turned a compiler error into a clean parse and left a
       // permanently-empty field in node-types.json. See
       // test/corpus/interface_access_negative_test.txt, which pins the ERROR.
+    ),
+    _interface_body_block: $ => seq(
       '{',
       optional(field('body', $.interface_body)),
       '}'

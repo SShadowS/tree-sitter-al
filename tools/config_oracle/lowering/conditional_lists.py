@@ -148,7 +148,10 @@ FAMILIES: dict[str, Family] = {f.name: f for f in (
     # name and the `{ body }`, so the region ends at the `{`. An emptied list leaves
     # `extends {`, which alc accepts (unlike `implements {`, AL0107) and the flat grammar parses
     # with no parents (an optional list), so an emptied configuration keeps `extends`.
-    Family("extends", frozenset({"interface_declaration"}), between_children("extends_keyword", "{"),
+    # preproc_split_declaration (issue #46) holds one such list per header arm, so its region runs
+    # from the first `extends`: a representation check only, the split itself is not lowered (C1).
+    Family("extends", frozenset({"interface_declaration", "preproc_split_declaration"}),
+           between_children("extends_keyword", "{"),
            frozenset({"identifier", "quoted_identifier", "qualified_name"}), ",", "extends_interface",
            "empty-interior"),
     # field_list (keys, fieldgroups, addlast/addfirst, split key headers): a visible host that

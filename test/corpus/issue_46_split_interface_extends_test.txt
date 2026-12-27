@@ -1,0 +1,637 @@
+================================================================================
+Issue 46: each arm extends another parent (repro)
+================================================================================
+
+interface IBaseA
+{
+    procedure A(): Integer;
+}
+
+interface IBaseB
+{
+    procedure B(): Integer;
+}
+
+#if X
+interface ISplit extends IBaseA
+#else
+interface ISplit extends IBaseB
+#endif
+{
+    procedure S(): Integer;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier)
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type))))))
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier)
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type))))))
+  (preproc_split_declaration
+    (preproc_if
+      (preproc_open)
+      condition: (identifier))
+    (interface_keyword)
+    object_name: (identifier)
+    (extends_keyword)
+    extends_interface: (identifier)
+    (preproc_else)
+    (interface_keyword)
+    object_name: (identifier)
+    (extends_keyword)
+    extends_interface: (identifier)
+    (preproc_endif
+      (preproc_close))
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type)))))))
+
+================================================================================
+Issue 46: only one arm carries extends
+================================================================================
+
+interface IBaseA
+{
+    procedure A(): Integer;
+}
+
+interface IBaseB
+{
+    procedure B(): Integer;
+}
+
+#if X
+interface ISplit
+#else
+interface ISplit extends IBaseA, IBaseB
+#endif
+{
+    procedure S(): Integer;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier)
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type))))))
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier)
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type))))))
+  (preproc_split_declaration
+    (preproc_if
+      (preproc_open)
+      condition: (identifier))
+    (interface_keyword)
+    object_name: (identifier)
+    (preproc_else)
+    (interface_keyword)
+    object_name: (identifier)
+    (extends_keyword)
+    extends_interface: (identifier)
+    extends_interface: (identifier)
+    (preproc_endif
+      (preproc_close))
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type)))))))
+
+================================================================================
+Issue 46: elif chain
+================================================================================
+
+interface IBaseA
+{
+    procedure A(): Integer;
+}
+
+interface IBaseB
+{
+    procedure B(): Integer;
+}
+
+#if X
+interface ISplit extends IBaseA
+#elif Y
+interface ISplit extends IBaseB
+#else
+interface ISplit extends IBaseA, IBaseB
+#endif
+{
+    procedure S(): Integer;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier)
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type))))))
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier)
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type))))))
+  (preproc_split_declaration
+    (preproc_if
+      (preproc_open)
+      condition: (identifier))
+    (interface_keyword)
+    object_name: (identifier)
+    (extends_keyword)
+    extends_interface: (identifier)
+    (preproc_elif
+      condition: (identifier))
+    (interface_keyword)
+    object_name: (identifier)
+    (extends_keyword)
+    extends_interface: (identifier)
+    (preproc_else)
+    (interface_keyword)
+    object_name: (identifier)
+    (extends_keyword)
+    extends_interface: (identifier)
+    extends_interface: (identifier)
+    (preproc_endif
+      (preproc_close))
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type)))))))
+
+================================================================================
+Issue 46: nested #if in the else arm
+================================================================================
+
+interface IBaseA
+{
+    procedure A(): Integer;
+}
+
+interface IBaseB
+{
+    procedure B(): Integer;
+}
+
+#if X
+interface ISplit extends IBaseA
+#else
+#if Y
+interface ISplit extends IBaseB
+#else
+interface ISplit
+#endif
+#endif
+{
+    procedure S(): Integer;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier)
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type))))))
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier)
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type))))))
+  (preproc_split_declaration
+    (preproc_if
+      (preproc_open)
+      condition: (identifier))
+    (interface_keyword)
+    object_name: (identifier)
+    (extends_keyword)
+    extends_interface: (identifier)
+    (preproc_else)
+    (preproc_if
+      (preproc_open)
+      condition: (identifier))
+    (interface_keyword)
+    object_name: (identifier)
+    (extends_keyword)
+    extends_interface: (identifier)
+    (preproc_else)
+    (interface_keyword)
+    object_name: (identifier)
+    (preproc_endif
+      (preproc_close))
+    (preproc_endif
+      (preproc_close))
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type)))))))
+
+================================================================================
+Issue 46: a parent-list group inside a header arm
+================================================================================
+
+interface IBaseA
+{
+    procedure A(): Integer;
+}
+
+interface IBaseB
+{
+    procedure B(): Integer;
+}
+
+#if X
+interface ISplit extends IBaseA
+#if Y
+, IBaseB
+#endif
+#else
+interface ISplit extends IBaseB
+#endif
+{
+    procedure S(): Integer;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier)
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type))))))
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier)
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type))))))
+  (preproc_split_declaration
+    (preproc_if
+      (preproc_open)
+      condition: (identifier))
+    (interface_keyword)
+    object_name: (identifier)
+    (extends_keyword)
+    extends_interface: (identifier)
+    (preproc_conditional_extends
+      (preproc_if
+        (preproc_open)
+        condition: (identifier))
+      extends_interface: (identifier)
+      (preproc_endif
+        (preproc_close)))
+    (preproc_else)
+    (interface_keyword)
+    object_name: (identifier)
+    (extends_keyword)
+    extends_interface: (identifier)
+    (preproc_endif
+      (preproc_close))
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type)))))))
+
+================================================================================
+Issue 46: an empty extends list in one arm
+================================================================================
+
+interface IBaseA
+{
+    procedure A(): Integer;
+}
+
+interface IBaseB
+{
+    procedure B(): Integer;
+}
+
+#if X
+interface ISplit extends
+#else
+interface ISplit extends IBaseA
+#endif
+{
+    procedure S(): Integer;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier)
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type))))))
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier)
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type))))))
+  (preproc_split_declaration
+    (preproc_if
+      (preproc_open)
+      condition: (identifier))
+    (interface_keyword)
+    object_name: (identifier)
+    (extends_keyword)
+    (preproc_else)
+    (interface_keyword)
+    object_name: (identifier)
+    (extends_keyword)
+    extends_interface: (identifier)
+    (preproc_endif
+      (preproc_close))
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type)))))))
+
+================================================================================
+Issue 46: a namespace-qualified and a quoted parent
+================================================================================
+
+namespace My.Ns;
+
+interface IBaseA
+{
+    procedure A(): Integer;
+}
+
+interface IBaseB
+{
+    procedure B(): Integer;
+}
+
+#if X
+interface ISplit extends My.Ns.IBaseA, "IBaseB"
+#else
+interface ISplit extends "IBaseB"
+#endif
+{
+    procedure S(): Integer;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (namespace_declaration
+    (namespace_keyword)
+    name: (namespace_name
+      (identifier)
+      (identifier)))
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier)
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type))))))
+  (interface_declaration
+    (interface_keyword)
+    object_name: (identifier)
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type))))))
+  (preproc_split_declaration
+    (preproc_if
+      (preproc_open)
+      condition: (identifier))
+    (interface_keyword)
+    object_name: (identifier)
+    (extends_keyword)
+    extends_interface: (qualified_name
+      (identifier)
+      (identifier)
+      (identifier))
+    extends_interface: (quoted_identifier)
+    (preproc_else)
+    (interface_keyword)
+    object_name: (identifier)
+    (extends_keyword)
+    extends_interface: (quoted_identifier)
+    (preproc_endif
+      (preproc_close))
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type)))))))
+
+================================================================================
+Issue 46: no extends, body of bodiless procedures
+================================================================================
+
+#if X
+interface ISplit
+#else
+interface ISplit2
+#endif
+{
+    procedure S(): Integer
+    procedure T(A: Integer)
+    procedure U(): Integer;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (preproc_split_declaration
+    (preproc_if
+      (preproc_open)
+      condition: (identifier))
+    (interface_keyword)
+    object_name: (identifier)
+    (preproc_else)
+    (interface_keyword)
+    object_name: (identifier)
+    (preproc_endif
+      (preproc_close))
+    body: (interface_body
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type))))
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        parameters: (parameter_list
+          (parameter
+            name: (identifier)
+            type: (type_specification
+              (basic_type)))))
+      (interface_procedure
+        (procedure_keyword)
+        name: (identifier)
+        (interface_procedure_suffix
+          return_type: (type_specification
+            (basic_type)))))))
+
+================================================================================
+Issue 46: mixed kinds, interface first
+================================================================================
+
+#if X
+interface ISplit
+#else
+codeunit 50100 CSplit
+#endif
+{
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (preproc_split_declaration
+    (preproc_if
+      (preproc_open)
+      condition: (identifier))
+    (interface_keyword)
+    object_name: (identifier)
+    (preproc_else)
+    (codeunit_keyword)
+    object_id: (integer)
+    object_name: (identifier)
+    (preproc_endif
+      (preproc_close))))
+
+================================================================================
+Issue 46: mixed kinds, interface last
+================================================================================
+
+#if X
+codeunit 50100 CSplit
+#else
+interface ISplit
+#endif
+{
+    Access = Internal;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (preproc_split_declaration
+    (preproc_if
+      (preproc_open)
+      condition: (identifier))
+    (codeunit_keyword)
+    object_id: (integer)
+    object_name: (identifier)
+    (preproc_else)
+    (interface_keyword)
+    object_name: (identifier)
+    (preproc_endif
+      (preproc_close))
+    body: (declaration_body
+      (property
+        name: (property_name)
+        value: (option_member_list
+          (option_member
+            (internal_keyword)))))))
+
