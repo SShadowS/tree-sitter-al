@@ -27546,8 +27546,11 @@
               "value": "}"
             },
             {
-              "type": "SYMBOL",
-              "name": "preproc_split_report_brace_close"
+              "type": "REPEAT1",
+              "content": {
+                "type": "SYMBOL",
+                "name": "preproc_split_report_brace_close"
+              }
             }
           ]
         }
@@ -27670,6 +27673,83 @@
             ]
           },
           {
+            "type": "REPEAT",
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "preproc_elif"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_report_dataitem_header"
+                },
+                {
+                  "type": "STRING",
+                  "value": "{"
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "conditional_body",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "report_body"
+                      }
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "preproc_else"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_report_dataitem_header"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "{"
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "FIELD",
+                        "name": "conditional_body",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "report_body"
+                        }
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
             "type": "SYMBOL",
             "name": "preproc_endif"
           },
@@ -27738,6 +27818,18 @@
                       {
                         "type": "SYMBOL",
                         "name": "report_body"
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "}"
                       },
                       {
                         "type": "BLANK"
@@ -48679,6 +48771,9 @@
     ],
     [
       "report_body"
+    ],
+    [
+      "report_dataitem"
     ],
     [
       "_statement",

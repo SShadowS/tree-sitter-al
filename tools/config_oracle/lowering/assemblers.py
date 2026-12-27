@@ -636,6 +636,36 @@ def _body_items(body, ctx):
     return _lower_all(body.children, ctx, "report_body") if body is not None else []
 
 
+def closed_by_groups(node):
+    """A `report_dataitem` whose closing brace is in a run of #if groups."""
+    return node.kind == "report_dataitem" and bool(node.children) and node.children[-1].kind == _RB_BRACE
+
+
+def report_group_close(node, ctx) -> Lowered:
+    """`dataitem(..) { [body] (#if [report_body] } [#else [report_body] [}]] #endif)+`, reached
+    outside report_brace_owner: the chosen arms' items join the body in order and the one chosen
+    `}` closes the dataitem. No chosen `}` is unconsumed-fragment (the dataitem stays open);
+    a chosen arm with content after it is contract-shape (it is the enclosing body's)."""
+    at = next(i for i, c in enumerate(node.children) if c.kind == _RB_BRACE)
+    own, groups = node.children[:at], node.children[at:]
+    body = next((c for c in own if c.field == "body"), None)
+    head = _lower_all([c for c in own if c is not body], ctx, "report_dataitem")
+    items, close = _body_items(body, ctx), []
+    for g in groups:
+        ctx.child("report_dataitem", "<children>").policy(contracts.REGISTRY[g.kind], g)
+        arm = active_arm(*split_arms(g), g, ctx)
+        if arm and close:
+            raise LoweringError("contract-shape", g, "arm content after the dataitem's closing brace")
+        if arm and arm[-1].kind == "}":
+            close, arm = _lower_all(arm[-1:], ctx, "report_dataitem"), arm[:-1]
+        for b in arm:
+            items += _body_items(b, ctx)
+    if not close:
+        raise LoweringError("unconsumed-fragment", groups[0], "no chosen arm closes the dataitem")
+    return Lowered([_span_from_children(Node("report_dataitem", True, node.field, 0, 0,
+                                             head + _report_body(items) + close))])
+
+
 def report_brace_owner(node, ctx) -> Lowered:
     """Contract report-brace-owner. Host: a report-body repeat slot (census set,
     policy per registry). Children: `#if <dataitem header> { [conditional_body:
@@ -653,6 +683,9 @@ def report_brace_owner(node, ctx) -> Lowered:
         body = its own items + the brace-close #else items + the shared_body items
         after it, closed by this node's final `}`. The brace-close #if arm must NOT
         be chosen (the #else, or no arm when it has none), else contract-shape.
+      * an #elif/#else arm present: every arm opens the dataitem, so the chosen one
+        gives ONE `report_dataitem` as in the first case, and `shared_body` is an
+        ordinary run (no inner dataitem required). No arm chosen is contract-shape.
     Every `report_body` wrapper is rebuilt (field `body`, omitted when empty);
     no other edge changes. Directives are `directive`, unselected arms
     `inactive-arm`, every other leaf `kept`. Fragments are refused."""
@@ -663,6 +696,17 @@ def report_brace_owner(node, ctx) -> Lowered:
     if kids[-1].kind != "}" or len(kids[cut + 1:-1]) != len(shared):
         raise LoweringError("contract-shape", node, " ".join(c.kind for c in kids))
     items = shared[0].children if shared else []
+    arms, endif = split_arms(node.copy(children=kids[:cut + 1]))
+    if len(arms) > 1:
+        head = active_arm(arms, endif, node, ctx)
+        if not head:
+            raise LoweringError("contract-shape", node, "no arm opens the dataitem")
+        cond = next((c for c in head if c.field == "conditional_body"), None)
+        o_head = _lower_all([c for c in head if c is not cond], ctx, "report_dataitem")
+        o_items = _body_items(cond, ctx) + _lower_all(items, ctx, "report_body")
+        final = _lower_all(kids[-1:], ctx, "report_dataitem")
+        return Lowered([_span_from_children(Node("report_dataitem", True, node.field, 0, 0,
+                                                 o_head + _report_body(o_items) + final))])
     at = [i for i, c in enumerate(items) if c.kind == "report_dataitem" and c.children[-1].kind == _RB_BRACE]
     if len(at) != 1:
         raise LoweringError("contract-shape", node, f"{len(at)} inner dataitems closed by {_RB_BRACE}")
@@ -670,8 +714,7 @@ def report_brace_owner(node, ctx) -> Lowered:
     brace = inner.children[-1]
     ctx.child("report_dataitem", "<children>").policy(contracts.REGISTRY[brace.kind], brace)
 
-    arms, endif = split_arms(node.copy(children=kids[:cut + 1]))
-    open_active = chosen_arm(node, arms, ctx) == arms[0][0].start
+    open_active =chosen_arm(node, arms, ctx) == arms[0][0].start
     b_arms, b_endif = split_arms(brace)
     if (chosen_arm(brace, b_arms, ctx) == b_arms[0][0].start) != open_active:
         raise LoweringError("contract-shape", brace, f"brace-close arm disagrees with the open arm "

@@ -23081,7 +23081,7 @@
     "named": true,
     "fields": {
       "conditional_body": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -23091,7 +23091,7 @@
         ]
       },
       "name": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -23139,6 +23139,14 @@
       "types": [
         {
           "type": "dataitem_keyword",
+          "named": true
+        },
+        {
+          "type": "preproc_elif",
+          "named": true
+        },
+        {
+          "type": "preproc_else",
           "named": true
         },
         {

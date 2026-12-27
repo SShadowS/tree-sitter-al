@@ -183,6 +183,11 @@ function strictListBody($, family, sep) {
   return [$[E], repeat(seq(sep, $[E]))];
 }
 
+// One arm of preproc_split_report_dataitem_open_over_endif.
+function reportDataitemOpen($) {
+  return [$._report_dataitem_header, '{', optional(field('conditional_body', $.report_body))];
+}
+
 // B7b-1d (item 46, docs/superpowers/specs/2026-11-10-b7b-1d-label-tails-design.md): a
 // label's text and comma-led attribute tail, written into the host in place of the old
 // value + repeat. The text is first and positional (POSITIONAL_FIRST in the B7a generator),
@@ -1444,6 +1449,9 @@ module.exports = grammar({
     // parser cannot yet know whether the run continues or a new one begins.
     // GLR decides it at the directive.
     [$.report_body],
+    // After a dataitem closed by a preproc_split_report_brace_close, a further `#if` group is
+    // another close of the same dataitem, or the enclosing body's.
+    [$.report_dataitem],
     // ([$.case_body] stood here, for preproc_split_case_statement_end's dangling
     // `pattern :` after a repeat1 body; since item 22 that body is the hidden
     // _case_body_items and the generator reports the conflict unnecessary.)
@@ -4988,7 +4996,11 @@ module.exports = grammar({
       $._report_dataitem_header,
       '{',
       optional(field('body', $.report_body)),
-      choice('}', $.preproc_split_report_brace_close)
+      // Several groups in a row each close THIS dataitem in their own build
+      // (`#if X } #endif #if not X } #endif`). A second group may instead close
+      // the enclosing dataitem; only the count of the braces after it tells, so
+      // both readings run (the [$.report_dataitem] conflict).
+      choice('}', repeat1($.preproc_split_report_brace_close))
     ),
 
     // The dataitem HEADER differs between branches; the brace-delimited body
@@ -5010,12 +5022,13 @@ module.exports = grammar({
     //
     // Two separately-named body segments rather than one `body`: neither is
     // the complete body in every configuration, and saying `body` twice would
-    // claim otherwise.
+    // claim otherwise. An #elif/#else arm opens the same dataitem for its own
+    // build, with its own header, `{` and `conditional_body`.
     preproc_split_report_dataitem_open_over_endif: $ => prec(25, seq(
       $.preproc_if,
-      $._report_dataitem_header,
-      '{',
-      optional(field('conditional_body', $.report_body)),
+      ...reportDataitemOpen($),
+      repeat(seq($.preproc_elif, ...reportDataitemOpen($))),
+      optional(seq($.preproc_else, ...reportDataitemOpen($))),
       $.preproc_endif,
       optional(field('shared_body', $.report_body)),
       '}',
@@ -5037,7 +5050,7 @@ module.exports = grammar({
       $.preproc_if,
       optional($.report_body),
       '}',
-      optional(seq($.preproc_else, optional($.report_body))),
+      optional(seq($.preproc_else, optional($.report_body), optional('}'))),
       $.preproc_endif,
     )),
     report_body: $ => repeat1($._report_body_element),

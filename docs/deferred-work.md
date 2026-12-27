@@ -4259,6 +4259,21 @@ a page number. What is left:
 
 **Owner:** unassigned.
 
+## 118. Report dataitem braces split by `#if`: three neighbours of alsem's two shapes still ERROR
+
+**Established:** 2026-12-27 (alc 18.0.41 accepts each in every configuration, `--check` clean; `tree-sitter parse` gives
+ERROR/MISSING), probes in `tools/alc_probe/cases/split-dataitems-limits/`. The two shapes alsem reported, and a closing brace
+in both arms of one `#if`/`#else`, parse (`tools/alc_probe/cases/split-dataitems/`, `test/corpus/split_dataitem_braces_test.txt`).
+
+1. **The two shapes on one dataitem** (`open_then_close.al`): every arm opens it
+   (`preproc_split_report_dataitem_open_over_endif`), which then takes only a plain `}`, not a run of closing groups.
+2. **The same after a split header** (`header_then_close.al`, `preproc_split_report_dataitem_header`).
+3. **A closing group with `#elif`** (`close_elif.al`): `preproc_split_report_brace_close` has `#if` and `#else` only.
+
+**Fix shape:** the `choice('}', repeat1($.preproc_split_report_brace_close))` of `report_dataitem` on the two split forms,
+and an `#elif` arm in the closing group; the oracle's `report_brace_owner` and `report_group_close` need the same. Not tried,
+so the state cost is unknown. **Owner:** unassigned.
+
 ## Longer-lived proposals, tracked separately
 
 - [`python-bindings-modernization.md`](python-bindings-modernization.md) — the
