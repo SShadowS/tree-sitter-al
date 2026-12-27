@@ -4587,6 +4587,10 @@
           "named": true
         },
         {
+          "type": "preproc_conditional_report",
+          "named": true
+        },
+        {
           "type": "preproc_split_attribute",
           "named": true
         },
@@ -5252,6 +5256,10 @@
           },
           {
             "type": "integer",
+            "named": true
+          },
+          {
+            "type": "preproc_conditional_base_object",
             "named": true
           },
           {
@@ -10889,6 +10897,10 @@
             "named": true
           },
           {
+            "type": "preproc_conditional_base_object",
+            "named": true
+          },
+          {
             "type": "qualified_name",
             "named": true
           },
@@ -11287,6 +11299,10 @@
         "types": [
           {
             "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "preproc_conditional_base_object",
             "named": true
           },
           {
@@ -11908,6 +11924,56 @@
     }
   },
   {
+    "type": "preproc_conditional_base_object",
+    "named": true,
+    "fields": {
+      "base_object": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "integer",
+            "named": true
+          },
+          {
+            "type": "qualified_name",
+            "named": true
+          },
+          {
+            "type": "quoted_identifier",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "preproc_elif",
+          "named": true
+        },
+        {
+          "type": "preproc_else",
+          "named": true
+        },
+        {
+          "type": "preproc_endif",
+          "named": true
+        },
+        {
+          "type": "preproc_if",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "preproc_conditional_caption_subfields",
     "named": true,
     "fields": {},
@@ -12303,7 +12369,35 @@
       "required": true,
       "types": [
         {
+          "type": "add_dataset_modification",
+          "named": true
+        },
+        {
+          "type": "addafter_dataset_modification",
+          "named": true
+        },
+        {
+          "type": "addbefore_dataset_modification",
+          "named": true
+        },
+        {
+          "type": "addfirst_dataset_modification",
+          "named": true
+        },
+        {
+          "type": "addlast_dataset_modification",
+          "named": true
+        },
+        {
           "type": "attribute_item",
+          "named": true
+        },
+        {
+          "type": "modify_modification",
+          "named": true
+        },
+        {
+          "type": "preproc_conditional_dataset",
           "named": true
         },
         {
@@ -18935,6 +19029,28 @@
           {
             "type": "declaration_body",
             "named": true
+          },
+          {
+            "type": "interface_body",
+            "named": true
+          }
+        ]
+      },
+      "extends_interface": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "qualified_name",
+            "named": true
+          },
+          {
+            "type": "quoted_identifier",
+            "named": true
           }
         ]
       },
@@ -19005,6 +19121,10 @@
         },
         {
           "type": "permissionsetextension_keyword",
+          "named": true
+        },
+        {
+          "type": "preproc_conditional_extends",
           "named": true
         },
         {
@@ -23081,7 +23201,7 @@
     "named": true,
     "fields": {
       "conditional_body": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -23091,7 +23211,7 @@
         ]
       },
       "name": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -23139,6 +23259,14 @@
       "types": [
         {
           "type": "dataitem_keyword",
+          "named": true
+        },
+        {
+          "type": "preproc_elif",
+          "named": true
+        },
+        {
+          "type": "preproc_else",
           "named": true
         },
         {
@@ -23796,6 +23924,10 @@
         "types": [
           {
             "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "preproc_conditional_base_object",
             "named": true
           },
           {
@@ -25694,6 +25826,10 @@
             "named": true
           },
           {
+            "type": "preproc_conditional_base_object",
+            "named": true
+          },
+          {
             "type": "qualified_name",
             "named": true
           },
@@ -26914,6 +27050,10 @@
           },
           {
             "type": "integer",
+            "named": true
+          },
+          {
+            "type": "preproc_conditional_base_object",
             "named": true
           },
           {

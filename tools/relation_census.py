@@ -27,7 +27,8 @@ RELATION_TYPES = {"table_relation_value", "preproc_conditional_table_relation",
 # database_reference, part sources and implementation pairs); one under any OTHER parent is still a finding.
 QUALIFIED_NAME_HOSTS = {"database_reference", "enumextension_declaration", "implementation_value",
                         "implements_clause", "interface_declaration", "pageextension_declaration",
-                        "part_section", "permissionsetextension_declaration", "preproc_conditional_extends",
+                        "part_section", "permissionsetextension_declaration", "preproc_conditional_base_object",
+                        "preproc_conditional_extends",
                         "preproc_conditional_implements", "preproc_split_declaration", "preproc_split_part",
                         "profileextension_declaration", "reportextension_declaration",
                         "tableextension_declaration", "usercontrol_section"}

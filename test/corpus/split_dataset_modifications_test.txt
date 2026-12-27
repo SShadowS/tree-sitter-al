@@ -1,0 +1,307 @@
+================================================================================
+Report extension dataset: a whole modify in a branch
+================================================================================
+
+reportextension 50101 Ext extends Base
+{
+    dataset
+    {
+#if X
+        modify(P)
+        {
+            trigger OnAfterAfterGetRecord() begin Delete(); end;
+        }
+#endif
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (reportextension_declaration
+    (reportextension_keyword)
+    object_id: (integer)
+    object_name: (identifier)
+    (extends_keyword)
+    base_object: (identifier)
+    body: (declaration_body
+      (dataset_section
+        (dataset_keyword)
+        body: (dataset_body
+          (preproc_conditional_dataset
+            (preproc_if
+              (preproc_open)
+              condition: (identifier))
+            (modify_modification
+              (modify_keyword)
+              target: (identifier)
+              body: (declaration_body
+                (trigger_declaration
+                  (trigger_keyword)
+                  name: (identifier)
+                  body: (code_block
+                    (begin_keyword)
+                    body: (statement_block
+                      (call_expression
+                        function: (identifier)
+                        arguments: (argument_list)))
+                    (end_keyword)))))
+            (preproc_endif
+              (preproc_close))))))))
+
+================================================================================
+Report extension dataset: a whole add in a branch
+================================================================================
+
+reportextension 50101 Ext extends Base
+{
+    dataset
+    {
+#if X
+        add(P) { column(C; K) { } }
+#endif
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (reportextension_declaration
+    (reportextension_keyword)
+    object_id: (integer)
+    object_name: (identifier)
+    (extends_keyword)
+    base_object: (identifier)
+    body: (declaration_body
+      (dataset_section
+        (dataset_keyword)
+        body: (dataset_body
+          (preproc_conditional_dataset
+            (preproc_if
+              (preproc_open)
+              condition: (identifier))
+            (add_dataset_modification
+              (add_keyword)
+              target: (identifier)
+              body: (dataset_mod_body
+                (report_column
+                  (column_keyword)
+                  name: (identifier)
+                  source: (identifier))))
+            (preproc_endif
+              (preproc_close))))))))
+
+================================================================================
+Report extension dataset: a data item in a branch inside addlast
+================================================================================
+
+reportextension 50101 Ext extends Base
+{
+    dataset
+    {
+        addlast(P)
+        {
+#if X
+            dataitem(J; A)
+            {
+                trigger OnAfterGetRecord() begin Delete(); end;
+            }
+#endif
+        }
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (reportextension_declaration
+    (reportextension_keyword)
+    object_id: (integer)
+    object_name: (identifier)
+    (extends_keyword)
+    base_object: (identifier)
+    body: (declaration_body
+      (dataset_section
+        (dataset_keyword)
+        body: (dataset_body
+          (addlast_dataset_modification
+            (addlast_keyword)
+            target: (identifier)
+            body: (dataset_mod_body
+              (preproc_conditional_report
+                (preproc_if
+                  (preproc_open)
+                  condition: (identifier))
+                (report_dataitem
+                  (dataitem_keyword)
+                  name: (identifier)
+                  table_name: (identifier)
+                  body: (report_body
+                    (trigger_declaration
+                      (trigger_keyword)
+                      name: (identifier)
+                      body: (code_block
+                        (begin_keyword)
+                        body: (statement_block
+                          (call_expression
+                            function: (identifier)
+                            arguments: (argument_list)))
+                        (end_keyword)))))
+                (preproc_endif
+                  (preproc_close))))))))))
+
+================================================================================
+Report extension dataset: modifications of several kinds in an #elif chain
+================================================================================
+
+reportextension 50101 Ext extends Base
+{
+    dataset
+    {
+        add(P) { column(C0; K) { } }
+#if X
+        modify(P) { trigger OnBeforePreDataItem() begin end; }
+        addfirst(P) { dataitem(F; A) { } }
+#elif Y
+        addlast(P) { dataitem(L; A) { } }
+#else
+        add(P) { column(C9; K) { } }
+#endif
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (reportextension_declaration
+    (reportextension_keyword)
+    object_id: (integer)
+    object_name: (identifier)
+    (extends_keyword)
+    base_object: (identifier)
+    body: (declaration_body
+      (dataset_section
+        (dataset_keyword)
+        body: (dataset_body
+          (add_dataset_modification
+            (add_keyword)
+            target: (identifier)
+            body: (dataset_mod_body
+              (report_column
+                (column_keyword)
+                name: (identifier)
+                source: (identifier))))
+          (preproc_conditional_dataset
+            (preproc_if
+              (preproc_open)
+              condition: (identifier))
+            (modify_modification
+              (modify_keyword)
+              target: (identifier)
+              body: (declaration_body
+                (trigger_declaration
+                  (trigger_keyword)
+                  name: (identifier)
+                  body: (code_block
+                    (begin_keyword)
+                    (end_keyword)))))
+            (addfirst_dataset_modification
+              (addfirst_keyword)
+              target: (identifier)
+              body: (dataset_mod_body
+                (report_dataitem
+                  (dataitem_keyword)
+                  name: (identifier)
+                  table_name: (identifier))))
+            (preproc_elif
+              condition: (identifier))
+            (addlast_dataset_modification
+              (addlast_keyword)
+              target: (identifier)
+              body: (dataset_mod_body
+                (report_dataitem
+                  (dataitem_keyword)
+                  name: (identifier)
+                  table_name: (identifier))))
+            (preproc_else)
+            (add_dataset_modification
+              (add_keyword)
+              target: (identifier)
+              body: (dataset_mod_body
+                (report_column
+                  (column_keyword)
+                  name: (identifier)
+                  source: (identifier))))
+            (preproc_endif
+              (preproc_close))))))))
+
+================================================================================
+Report extension dataset: columns in nested branches inside add
+================================================================================
+
+reportextension 50101 Ext extends Base
+{
+    dataset
+    {
+        add(P)
+        {
+            column(C1; K) { }
+#if X
+            column(C2; K) { }
+#if Y
+            column(C3; K) { }
+#endif
+#else
+            column(C4; K) { }
+#endif
+        }
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (reportextension_declaration
+    (reportextension_keyword)
+    object_id: (integer)
+    object_name: (identifier)
+    (extends_keyword)
+    base_object: (identifier)
+    body: (declaration_body
+      (dataset_section
+        (dataset_keyword)
+        body: (dataset_body
+          (add_dataset_modification
+            (add_keyword)
+            target: (identifier)
+            body: (dataset_mod_body
+              (report_column
+                (column_keyword)
+                name: (identifier)
+                source: (identifier))
+              (preproc_conditional_report
+                (preproc_if
+                  (preproc_open)
+                  condition: (identifier))
+                (report_column
+                  (column_keyword)
+                  name: (identifier)
+                  source: (identifier))
+                (preproc_conditional_report
+                  (preproc_if
+                    (preproc_open)
+                    condition: (identifier))
+                  (report_column
+                    (column_keyword)
+                    name: (identifier)
+                    source: (identifier))
+                  (preproc_endif
+                    (preproc_close)))
+                (preproc_else)
+                (report_column
+                  (column_keyword)
+                  name: (identifier)
+                  source: (identifier))
+                (preproc_endif
+                  (preproc_close))))))))))
+

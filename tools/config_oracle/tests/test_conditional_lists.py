@@ -424,7 +424,7 @@ EXTENDS_QUALIFIED = b"interface IBar extends IBaz\n#if X\n, My.Ns.IFoo\n#endif\n
 def test_extends_family_schema():
     fam = cl.FAMILIES["extends"]
     assert fam.group == "preproc_conditional_extends"
-    assert fam.host_kinds == frozenset({"interface_declaration"})
+    assert fam.host_kinds == frozenset({"interface_declaration", "preproc_split_declaration"})
     assert (fam.sep, fam.item_field) == (",", "extends_interface")
     assert "qualified_name" in fam.item_kinds
     assert fam.cardinality == "empty-interior"

@@ -373,6 +373,13 @@
     (qualified_name)
   ] @name) @reference.implementation
 
+(preproc_split_declaration
+  extends_interface: [
+    (identifier)
+    (quoted_identifier)
+    (qualified_name)
+  ] @name) @reference.implementation
+
 (preproc_conditional_extends
   extends_interface: [
     (identifier)

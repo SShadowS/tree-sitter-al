@@ -4179,7 +4179,13 @@ shapes; before building any of these, ask for the count per shape once a build w
 
 **Owner:** unassigned.
 
-## 115. A split interface header with `extends` ERRORs; alc accepts it (pre-existing, found in issue #43's review)
+## 115. A split interface header with `extends` ERRORs; alc accepts it (pre-existing, found in issue #43's review) — RESOLVED 2026-12-25
+
+**Resolved** (issue #46; probes `tools/alc_probe/cases/issue46/`, fixture `test/corpus/issue_46_split_interface_extends_test.txt`).
+`_interface_header`, `extends` list included, is one rule shared by `interface_declaration` and the split header. A second defect
+sat behind it: a split interface's body was a `declaration_body`, which has no bodiless procedure, so `procedure S(): Integer;`
+ERRORed with or without `extends`. A header group of interfaces only now has an `interface_body`; a group that mixes kinds (alc
+accepts `#if X codeunit 50100 A #else interface B #endif { }`) keeps `declaration_body`. The original finding follows.
 
 **Established:** 2026-11-18 (alc 18.0.41, probe `tools/alc_probe/cases/issues43/i43_split_header_extends.al`, `--check`
 clean: accepts both configurations, split and flat; `tree-sitter parse` gives 3 ERROR/MISSING nodes, identical on main).
@@ -4257,6 +4263,35 @@ a page number. What is left:
    - `I is KA.I` / `I as KA.I`: ERROR (item 101, `is-namespace-qualified-name-accepted.al`).
    - `TableRelation = KA.T`, `implements KA.I`, `extends KA.T`: correct (`qualified_name`).
 
+**Owner:** unassigned.
+
+## 118. Report dataitem braces split by `#if`: three neighbours of alsem's two shapes still ERROR
+
+**Established:** 2026-12-27 (alc 18.0.41 accepts each in every configuration, `--check` clean; `tree-sitter parse` gives
+ERROR/MISSING), probes in `tools/alc_probe/cases/split-dataitems-limits/`. The two shapes alsem reported, and a closing brace
+in both arms of one `#if`/`#else`, parse (`tools/alc_probe/cases/split-dataitems/`, `test/corpus/split_dataitem_braces_test.txt`).
+
+1. **The two shapes on one dataitem** (`open_then_close.al`): every arm opens it
+   (`preproc_split_report_dataitem_open_over_endif`), which then takes only a plain `}`, not a run of closing groups.
+2. **The same after a split header** (`header_then_close.al`, `preproc_split_report_dataitem_header`).
+3. **A closing group with `#elif`** (`close_elif.al`): `preproc_split_report_brace_close` has `#if` and `#else` only.
+
+**Fix shape:** the `choice('}', repeat1($.preproc_split_report_brace_close))` of `report_dataitem` on the two split forms,
+and an `#elif` arm in the closing group; the oracle's `report_brace_owner` and `report_group_close` need the same. Not tried,
+so the state cost is unknown. **Owner:** unassigned.
+
+## 119. Extension headers split by `#if`: two neighbours of alsem's two spellings still ERROR
+
+**Established:** 2026-12-27 (alc 18.0.41 accepts both in every configuration, `--check` clean; `tree-sitter parse` gives
+ERROR/MISSING), probes in `tools/alc_probe/cases/split-extension-header-limits/`. The reported spellings parse
+(`tools/alc_probe/cases/split-extension-header/`, `test/corpus/split_extension_header_test.txt`).
+
+1. **Several base groups in a row** (`base_groups.al`: `extends #if A "T1" #endif #if not A "T2" #endif`): the base slot takes
+   one `preproc_conditional_base_object`.
+2. **The object name in the branches** (`name_group.al`: `tableextension 50110 #if A "E1" #else "E2" #endif extends "T1"`):
+   the name slot takes no group, in any object kind.
+
+**Fix shape:** a run of groups in `_base_slot`, a group in the `object_name` slot. Not tried, so the state cost is unknown.
 **Owner:** unassigned.
 
 ## Longer-lived proposals, tracked separately

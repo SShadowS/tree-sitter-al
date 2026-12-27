@@ -1,0 +1,497 @@
+================================================================================
+Split dataitem: header and opening brace in both branches
+================================================================================
+
+report 50100 "R"
+{
+    dataset
+    {
+#if X
+        dataitem(A; "T")
+        {
+#else
+        dataitem(B; "U")
+        {
+#endif
+            trigger OnPreDataItem()
+            begin
+                Delete();
+            end;
+        }
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (report_declaration
+    (report_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (dataset_section
+        (dataset_keyword)
+        body: (dataset_body
+          (preproc_split_report_dataitem_open_over_endif
+            (preproc_if
+              (preproc_open)
+              condition: (identifier))
+            (dataitem_keyword)
+            name: (identifier)
+            table_name: (quoted_identifier)
+            (preproc_else)
+            (dataitem_keyword)
+            name: (identifier)
+            table_name: (quoted_identifier)
+            (preproc_endif
+              (preproc_close))
+            shared_body: (report_body
+              (trigger_declaration
+                (trigger_keyword)
+                name: (identifier)
+                body: (code_block
+                  (begin_keyword)
+                  body: (statement_block
+                    (call_expression
+                      function: (identifier)
+                      arguments: (argument_list)))
+                  (end_keyword))))))))))
+
+================================================================================
+Split dataitem: two #if blocks in a row, each with its own closing brace
+================================================================================
+
+report 50100 "R"
+{
+    dataset
+    {
+        dataitem(P; "V")
+        {
+#if X
+            dataitem(A; "T")
+            {
+            }
+        }
+#endif
+#if not X
+            dataitem(B; "U")
+            {
+            }
+        }
+#endif
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (report_declaration
+    (report_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (dataset_section
+        (dataset_keyword)
+        body: (dataset_body
+          (report_dataitem
+            (dataitem_keyword)
+            name: (identifier)
+            table_name: (quoted_identifier)
+            (preproc_split_report_brace_close
+              (preproc_if
+                (preproc_open)
+                condition: (identifier))
+              (report_body
+                (report_dataitem
+                  (dataitem_keyword)
+                  name: (identifier)
+                  table_name: (quoted_identifier)))
+              (preproc_endif
+                (preproc_close)))
+            (preproc_split_report_brace_close
+              (preproc_if
+                (preproc_open)
+                condition: (preproc_not_expression
+                  (identifier)))
+              (report_body
+                (report_dataitem
+                  (dataitem_keyword)
+                  name: (identifier)
+                  table_name: (quoted_identifier)))
+              (preproc_endif
+                (preproc_close)))))))))
+
+================================================================================
+Split dataitem: header and opening brace in every arm of an #elif chain
+================================================================================
+
+report 50100 "R"
+{
+    dataset
+    {
+#if X
+        dataitem(A; "T")
+        {
+#elif Y
+        dataitem(B; "U")
+        {
+#else
+        dataitem(C; "V")
+        {
+#endif
+            trigger OnPreDataItem()
+            begin
+                Delete();
+            end;
+        }
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (report_declaration
+    (report_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (dataset_section
+        (dataset_keyword)
+        body: (dataset_body
+          (preproc_split_report_dataitem_open_over_endif
+            (preproc_if
+              (preproc_open)
+              condition: (identifier))
+            (dataitem_keyword)
+            name: (identifier)
+            table_name: (quoted_identifier)
+            (preproc_elif
+              condition: (identifier))
+            (dataitem_keyword)
+            name: (identifier)
+            table_name: (quoted_identifier)
+            (preproc_else)
+            (dataitem_keyword)
+            name: (identifier)
+            table_name: (quoted_identifier)
+            (preproc_endif
+              (preproc_close))
+            shared_body: (report_body
+              (trigger_declaration
+                (trigger_keyword)
+                name: (identifier)
+                body: (code_block
+                  (begin_keyword)
+                  body: (statement_block
+                    (call_expression
+                      function: (identifier)
+                      arguments: (argument_list)))
+                  (end_keyword))))))))))
+
+================================================================================
+Split dataitem: arms open the dataitem and hold elements, inside a dataitem
+================================================================================
+
+report 50100 "R"
+{
+    dataset
+    {
+        dataitem(P; "V")
+        {
+#if X
+            dataitem(A; "T")
+            {
+                column(A1; K) { }
+#else
+            dataitem(B; "U")
+            {
+                DataItemTableView = sorting(K);
+                column(B1; K) { }
+#endif
+                column(S1; 1) { }
+            }
+            column(P1; K) { }
+        }
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (report_declaration
+    (report_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (dataset_section
+        (dataset_keyword)
+        body: (dataset_body
+          (report_dataitem
+            (dataitem_keyword)
+            name: (identifier)
+            table_name: (quoted_identifier)
+            body: (report_body
+              (preproc_split_report_dataitem_open_over_endif
+                (preproc_if
+                  (preproc_open)
+                  condition: (identifier))
+                (dataitem_keyword)
+                name: (identifier)
+                table_name: (quoted_identifier)
+                conditional_body: (report_body
+                  (report_column
+                    (column_keyword)
+                    name: (identifier)
+                    source: (identifier)))
+                (preproc_else)
+                (dataitem_keyword)
+                name: (identifier)
+                table_name: (quoted_identifier)
+                conditional_body: (report_body
+                  (property
+                    name: (property_name)
+                    value: (sorting_value
+                      (sorting_keyword)
+                      (identifier)))
+                  (report_column
+                    (column_keyword)
+                    name: (identifier)
+                    source: (identifier)))
+                (preproc_endif
+                  (preproc_close))
+                shared_body: (report_body
+                  (report_column
+                    (column_keyword)
+                    name: (identifier)
+                    source: (integer))))
+              (report_column
+                (column_keyword)
+                name: (identifier)
+                source: (identifier)))))))))
+
+================================================================================
+Split dataitem: three closing groups, a body before, an ordinary dataitem after
+================================================================================
+
+report 50100 "R"
+{
+    dataset
+    {
+        dataitem(P; "V")
+        {
+            column(P1; K) { }
+#if X
+        }
+#endif
+#if not X and Y
+            column(P2; K) { }
+        }
+#endif
+#if not X and not Y
+            dataitem(B; "U")
+            {
+            }
+        }
+#endif
+        dataitem(N; "T")
+        {
+        }
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (report_declaration
+    (report_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (dataset_section
+        (dataset_keyword)
+        body: (dataset_body
+          (report_dataitem
+            (dataitem_keyword)
+            name: (identifier)
+            table_name: (quoted_identifier)
+            body: (report_body
+              (report_column
+                (column_keyword)
+                name: (identifier)
+                source: (identifier)))
+            (preproc_split_report_brace_close
+              (preproc_if
+                (preproc_open)
+                condition: (identifier))
+              (preproc_endif
+                (preproc_close)))
+            (preproc_split_report_brace_close
+              (preproc_if
+                (preproc_open)
+                condition: (preproc_and_expression
+                  (preproc_not_expression
+                    (identifier))
+                  (identifier)))
+              (report_body
+                (report_column
+                  (column_keyword)
+                  name: (identifier)
+                  source: (identifier)))
+              (preproc_endif
+                (preproc_close)))
+            (preproc_split_report_brace_close
+              (preproc_if
+                (preproc_open)
+                condition: (preproc_and_expression
+                  (preproc_not_expression
+                    (identifier))
+                  (preproc_not_expression
+                    (identifier))))
+              (report_body
+                (report_dataitem
+                  (dataitem_keyword)
+                  name: (identifier)
+                  table_name: (quoted_identifier)))
+              (preproc_endif
+                (preproc_close))))
+          (report_dataitem
+            (dataitem_keyword)
+            name: (identifier)
+            table_name: (quoted_identifier)))))))
+
+================================================================================
+Split dataitem: closing groups one level down, shared elements after them
+================================================================================
+
+report 50100 "R"
+{
+    dataset
+    {
+        dataitem(O; "T")
+        {
+            dataitem(P; "V")
+            {
+#if X
+                column(P1; K) { }
+            }
+#endif
+#if not X
+            }
+#endif
+            column(O1; K) { }
+#if X
+            column(O2; K) { }
+#endif
+        }
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (report_declaration
+    (report_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (dataset_section
+        (dataset_keyword)
+        body: (dataset_body
+          (report_dataitem
+            (dataitem_keyword)
+            name: (identifier)
+            table_name: (quoted_identifier)
+            body: (report_body
+              (report_dataitem
+                (dataitem_keyword)
+                name: (identifier)
+                table_name: (quoted_identifier)
+                (preproc_split_report_brace_close
+                  (preproc_if
+                    (preproc_open)
+                    condition: (identifier))
+                  (report_body
+                    (report_column
+                      (column_keyword)
+                      name: (identifier)
+                      source: (identifier)))
+                  (preproc_endif
+                    (preproc_close)))
+                (preproc_split_report_brace_close
+                  (preproc_if
+                    (preproc_open)
+                    condition: (preproc_not_expression
+                      (identifier)))
+                  (preproc_endif
+                    (preproc_close))))
+              (report_column
+                (column_keyword)
+                name: (identifier)
+                source: (identifier))
+              (preproc_conditional_report
+                (preproc_if
+                  (preproc_open)
+                  condition: (identifier))
+                (report_column
+                  (column_keyword)
+                  name: (identifier)
+                  source: (identifier))
+                (preproc_endif
+                  (preproc_close))))))))))
+
+================================================================================
+Split dataitem: one #if/#else group, a closing brace in both branches
+================================================================================
+
+report 50100 "R"
+{
+    dataset
+    {
+        dataitem(P; "V")
+        {
+#if X
+            dataitem(A; "T")
+            {
+            }
+        }
+#else
+            dataitem(B; "U")
+            {
+            }
+        }
+#endif
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (report_declaration
+    (report_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (dataset_section
+        (dataset_keyword)
+        body: (dataset_body
+          (report_dataitem
+            (dataitem_keyword)
+            name: (identifier)
+            table_name: (quoted_identifier)
+            (preproc_split_report_brace_close
+              (preproc_if
+                (preproc_open)
+                condition: (identifier))
+              (report_body
+                (report_dataitem
+                  (dataitem_keyword)
+                  name: (identifier)
+                  table_name: (quoted_identifier)))
+              (preproc_else)
+              (report_body
+                (report_dataitem
+                  (dataitem_keyword)
+                  name: (identifier)
+                  table_name: (quoted_identifier)))
+              (preproc_endif
+                (preproc_close)))))))))

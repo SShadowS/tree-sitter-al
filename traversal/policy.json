@@ -155,7 +155,8 @@
       "class": "branch-container",
       "arm_boundary": "own-directives",
       "hosts": {
-        "dataset_body:<children>": "splice-repeat"
+        "dataset_body:<children>": "splice-repeat",
+        "preproc_conditional_dataset:<children>": "splice-repeat"
       },
       "reason": "Registry branch-select: arms are alternatives in one host slot."
     },
@@ -202,11 +203,25 @@
       },
       "reason": "Arms are alternative runs of implementation values in one list; registry unsupported (milestone 3), classified here by hand."
     },
+    "preproc_conditional_base_object": {
+      "class": "branch-container",
+      "arm_boundary": "own-directives",
+      "hosts": {
+        "tableextension_declaration:base_object": "single-slot",
+        "pageextension_declaration:base_object": "single-slot",
+        "reportextension_declaration:base_object": "single-slot",
+        "enumextension_declaration:base_object": "single-slot",
+        "permissionsetextension_declaration:base_object": "single-slot",
+        "profileextension_declaration:base_object": "single-slot"
+      },
+      "reason": "Each arm is one alternative base object of an extension declaration; registry branch-select."
+    },
     "preproc_conditional_extends": {
       "class": "branch-container",
       "arm_boundary": "own-directives",
       "hosts": {
         "interface_declaration:<children>": "strict-list",
+        "preproc_split_declaration:<children>": "strict-list",
         "preproc_conditional_extends:<children>": "strict-list"
       },
       "reason": "B7b-1 strict list (issue #43): arms are alternative runs of interface parents and separators in one `extends` list; registry branch-select with host policy strict-list (config_oracle conditional_lists)."
@@ -402,6 +417,7 @@
       "class": "branch-container",
       "arm_boundary": "own-directives",
       "hosts": {
+        "dataset_mod_body:<children>": "splice-repeat",
         "preproc_conditional_report:<children>": "splice-repeat",
         "report_body:<children>": "splice-repeat"
       },

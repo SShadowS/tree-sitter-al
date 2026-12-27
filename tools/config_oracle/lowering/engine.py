@@ -33,6 +33,7 @@ EMPTY_REMOVABLE = {
     "case_body",         # case_statement: optional(field('body', $.case_body))
     # dataset_section: optional(field('body', $.dataset_body)) (grammar.js:2664).
     "dataset_body",
+    "dataset_mod_body",  # the five add*_dataset_modification rules: optional(field('body', $.dataset_mod_body))
     # _layout_container_body_block, shared by group/repeater/cuegroup/fixed/grid_section,
     # and preproc_split_container_reopen (both branches): optional(field('body',
     # $.layout_container_body)) (grammar.js:4687, 4708, 4710).
@@ -464,6 +465,9 @@ def lower(node, ctx) -> Lowered:
         if entry.kind == "unsupported" or entry.handler is None:
             raise LoweringError("unsupported-type", node, ctx.host())
         return contracts.resolve_handler(entry)(node, ctx)
+    from tools.config_oracle.lowering import assemblers  # imports this module
+    if assemblers.closed_by_groups(node):
+        return assemblers.report_group_close(node, ctx)
     if (node.kind in regions.NODES and not regions.region_edge(ctx.parent_kind, node.kind, node.field)
             and regions.has_group(node)):
         # Root dispatch (B7b-2 spec 7 step 1): a region root holding a group is assembled
