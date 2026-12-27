@@ -4587,6 +4587,10 @@
           "named": true
         },
         {
+          "type": "preproc_conditional_report",
+          "named": true
+        },
+        {
           "type": "preproc_split_attribute",
           "named": true
         },
@@ -12365,7 +12369,35 @@
       "required": true,
       "types": [
         {
+          "type": "add_dataset_modification",
+          "named": true
+        },
+        {
+          "type": "addafter_dataset_modification",
+          "named": true
+        },
+        {
+          "type": "addbefore_dataset_modification",
+          "named": true
+        },
+        {
+          "type": "addfirst_dataset_modification",
+          "named": true
+        },
+        {
+          "type": "addlast_dataset_modification",
+          "named": true
+        },
+        {
           "type": "attribute_item",
+          "named": true
+        },
+        {
+          "type": "modify_modification",
+          "named": true
+        },
+        {
+          "type": "preproc_conditional_dataset",
           "named": true
         },
         {

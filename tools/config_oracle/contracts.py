@@ -291,6 +291,7 @@ register("preproc_conditional_layout_mixed", "branch-select", "tools.config_orac
          arm=_BODY_ELEMENT | _LAYOUT_ELEMENT)
 register("preproc_conditional_report", "branch-select", "tools.config_oracle.lowering.select.branch_select",
          hosts={"report_body:<children>": "splice-repeat",
+                "dataset_mod_body:<children>": "splice-repeat",
                 "preproc_conditional_report:<children>": "splice-repeat"},
          # _report_body_element (grammar.js:2766-2775): its own 4 members, plus
          # _body_element, plus its self-reference.
@@ -301,9 +302,12 @@ register("preproc_conditional_rendering", "branch-select", "tools.config_oracle.
          hosts={"rendering_body:<children>": "splice-repeat"},
          arm={"rendering_layout"})
 register("preproc_conditional_dataset", "branch-select", "tools.config_oracle.lowering.select.branch_select",
-         hosts={"dataset_body:<children>": "splice-repeat"},
+         hosts={"dataset_body:<children>": "splice-repeat",
+                "preproc_conditional_dataset:<children>": "splice-repeat"},
          arm={"report_dataitem", "preproc_split_report_dataitem_header",
-              "preproc_split_report_dataitem_open_over_endif", "attribute_item"})
+              "preproc_split_report_dataitem_open_over_endif", "attribute_item",
+              "preproc_conditional_dataset", "modify_modification"}
+             | {f"{k}_dataset_modification" for k in ("add", "addfirst", "addlast", "addafter", "addbefore")})
 
 # --- branch-select, part B (Task 5): fields, keys, fieldgroups, var. Arm sets
 # are each type's own rule in grammar.js, with the hidden branch-item rules

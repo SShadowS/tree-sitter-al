@@ -155,7 +155,8 @@
       "class": "branch-container",
       "arm_boundary": "own-directives",
       "hosts": {
-        "dataset_body:<children>": "splice-repeat"
+        "dataset_body:<children>": "splice-repeat",
+        "preproc_conditional_dataset:<children>": "splice-repeat"
       },
       "reason": "Registry branch-select: arms are alternatives in one host slot."
     },
@@ -415,6 +416,7 @@
       "class": "branch-container",
       "arm_boundary": "own-directives",
       "hosts": {
+        "dataset_mod_body:<children>": "splice-repeat",
         "preproc_conditional_report:<children>": "splice-repeat",
         "report_body:<children>": "splice-repeat"
       },

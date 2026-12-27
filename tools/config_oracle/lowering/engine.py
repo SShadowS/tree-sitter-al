@@ -33,6 +33,7 @@ EMPTY_REMOVABLE = {
     "case_body",         # case_statement: optional(field('body', $.case_body))
     # dataset_section: optional(field('body', $.dataset_body)) (grammar.js:2664).
     "dataset_body",
+    "dataset_mod_body",  # the five add*_dataset_modification rules: optional(field('body', $.dataset_mod_body))
     # _layout_container_body_block, shared by group/repeater/cuegroup/fixed/grid_section,
     # and preproc_split_container_reopen (both branches): optional(field('body',
     # $.layout_container_body)) (grammar.js:4687, 4708, 4710).

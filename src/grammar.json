@@ -27705,6 +27705,34 @@
               {
                 "type": "SYMBOL",
                 "name": "attribute_item"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "preproc_conditional_dataset"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "addfirst_dataset_modification"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "addlast_dataset_modification"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "addafter_dataset_modification"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "addbefore_dataset_modification"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "add_dataset_modification"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "modify_modification"
               }
             ]
           }
@@ -27730,6 +27758,34 @@
                     {
                       "type": "SYMBOL",
                       "name": "attribute_item"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "preproc_conditional_dataset"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "addfirst_dataset_modification"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "addlast_dataset_modification"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "addafter_dataset_modification"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "addbefore_dataset_modification"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "add_dataset_modification"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "modify_modification"
                     }
                   ]
                 }
@@ -27759,6 +27815,34 @@
                       {
                         "type": "SYMBOL",
                         "name": "attribute_item"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "preproc_conditional_dataset"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "addfirst_dataset_modification"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "addlast_dataset_modification"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "addafter_dataset_modification"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "addbefore_dataset_modification"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "add_dataset_modification"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "modify_modification"
                       }
                     ]
                   }
@@ -28558,21 +28642,8 @@
     "dataset_mod_body": {
       "type": "REPEAT1",
       "content": {
-        "type": "CHOICE",
-        "members": [
-          {
-            "type": "SYMBOL",
-            "name": "_report_dataitem_variant"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "report_column"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "_body_element"
-          }
-        ]
+        "type": "SYMBOL",
+        "name": "_report_body_element"
       }
     },
     "requestpage_section": {

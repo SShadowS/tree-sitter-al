@@ -760,6 +760,22 @@ function splitHeaders($, header) {
   );
 }
 
+// One element of a dataset section, also of each arm of its #if groups.
+function datasetElement($) {
+  return choice(
+    $._report_dataitem_variant,
+    $.attribute_item,
+    $.preproc_conditional_dataset,
+    // Extension modifications for dataset
+    $.addfirst_dataset_modification,
+    $.addlast_dataset_modification,
+    $.addafter_dataset_modification,
+    $.addbefore_dataset_modification,
+    $.add_dataset_modification,
+    $.modify_modification,
+  );
+}
+
 // Extension declaration helper — with object ID
 function _extension_with_id(keyword_name) {
   return $ => seq(
@@ -4985,25 +5001,14 @@ module.exports = grammar({
       optional(field('body', $.dataset_body)),
       '}'
     ),
-    dataset_body: $ => repeat1(choice(
-      $._report_dataitem_variant,
-      $.attribute_item,
-      $.preproc_conditional_dataset,
-      // Extension modifications for dataset
-      $.addfirst_dataset_modification,
-      $.addlast_dataset_modification,
-      $.addafter_dataset_modification,
-      $.addbefore_dataset_modification,
-      $.add_dataset_modification,
-      $.modify_modification,
-    )),
+    dataset_body: $ => repeat1(datasetElement($)),
 
-    // Preprocessor conditionals at dataset section level (around dataitems)
+    // Preprocessor conditionals at dataset section level (dataitems and extension modifications)
     preproc_conditional_dataset: $ => seq(
       $.preproc_if,
-      repeat(choice($._report_dataitem_variant, $.attribute_item)),
-      repeat(seq($.preproc_elif, repeat(choice($._report_dataitem_variant, $.attribute_item)))),
-      optional(seq($.preproc_else, repeat(choice($._report_dataitem_variant, $.attribute_item)))),
+      repeat(datasetElement($)),
+      repeat(seq($.preproc_elif, repeat(datasetElement($)))),
+      optional(seq($.preproc_else, repeat(datasetElement($)))),
       $.preproc_endif,
     ),
 
@@ -5136,7 +5141,7 @@ module.exports = grammar({
       $.addbefore_keyword, '(', field('target', $._identifier_or_quoted), ')',
       '{', optional(field('body', $.dataset_mod_body)), '}'
     ),
-    dataset_mod_body: $ => repeat1(choice($._report_dataitem_variant, $.report_column, $._body_element)),
+    dataset_mod_body: $ => repeat1($._report_body_element),
 
     // requestpage { layout { ... } actions { ... } }
     requestpage_section: $ => seq(
