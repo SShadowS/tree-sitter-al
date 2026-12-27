@@ -718,6 +718,48 @@ function _base_object($, keyword_name) {
     : _object_name_ref($);
 }
 
+// An extension declaration's base slot: the base, or a group of bases, one per #if arm
+// (`extends #if A "T1" #else "T2" #endif`). The group is itself the `base_object`.
+function _base_slot($, keyword_name) {
+  return field('base_object', choice(
+    _base_object($, keyword_name),
+    EXTENDS_BY_NUMBER.includes(keyword_name)
+      ? $.preproc_conditional_base_object
+      : alias($._preproc_conditional_named_base, $.preproc_conditional_base_object),
+  ));
+}
+function baseObjectGroup($, keyword_name) {
+  const base = field('base_object', _base_object($, keyword_name));
+  return seq(
+    $.preproc_if, base,
+    repeat(seq($.preproc_elif, base)),
+    optional(seq($.preproc_else, base)),
+    $.preproc_endif,
+  );
+}
+
+// The `#if` group of a preproc_split_declaration, each arm one `header`:
+// #if A header #elif B header #else header #endif, or #else #if ... #endif #endif.
+function splitHeaders($, header) {
+  return seq(
+    $.preproc_if,
+    header,
+    repeat(seq($.preproc_elif, header)),
+    optional(seq($.preproc_else, choice(
+      header,
+      // Nested: #else #if ... #endif
+      seq(
+        $.preproc_if,
+        header,
+        repeat(seq($.preproc_elif, header)),
+        optional(seq($.preproc_else, header)),
+        $.preproc_endif,
+      ),
+    ))),
+    $.preproc_endif,
+  );
+}
+
 // Extension declaration helper — with object ID
 function _extension_with_id(keyword_name) {
   return $ => seq(
@@ -725,7 +767,7 @@ function _extension_with_id(keyword_name) {
     field('object_id', $.integer),
     field('object_name', $._identifier_or_quoted),
     $.extends_keyword,
-    field('base_object', _base_object($, keyword_name)),
+    _base_slot($, keyword_name),
     $._declaration_body_block
   );
 }
@@ -738,7 +780,7 @@ function _extension_without_id(keyword_name) {
     $.extends_keyword,
     // profileextension only. Qualified base as #36 (item 70: alc accepts
     // `extends Contoso.Sales."BASE PROF"`, tools/alc_probe/cases/item70-profileextension/).
-    field('base_object', _object_name_ref($)),
+    _base_slot($, keyword_name),
     $._declaration_body_block
   );
 }
@@ -1592,22 +1634,10 @@ module.exports = grammar({
     // Preprocessor-split object declaration:
     // #if ... codeunit 1 "Name" implements A #else codeunit 1 "Name" implements B #endif { body }
     // Also handles nested: #if A header1 #else #if B header2 #else header3 #endif #endif { body }
+    // Several groups in a row are the headers of one object, each for its own build:
+    // #if A header1 #endif #if not A header2 #endif { body }
     preproc_split_declaration: $ => prec(25, seq(
-      $.preproc_if,
-      $._object_header,
-      repeat(seq($.preproc_elif, $._object_header)),
-      optional(seq($.preproc_else, choice(
-        $._object_header,
-        // Nested: #else #if ... #endif
-        seq(
-          $.preproc_if,
-          $._object_header,
-          repeat(seq($.preproc_elif, $._object_header)),
-          optional(seq($.preproc_else, $._object_header)),
-          $.preproc_endif,
-        ),
-      ))),
-      $.preproc_endif,
+      repeat1(splitHeaders($, $._object_header)),
       $._declaration_body_block
     )),
 
@@ -1625,6 +1655,10 @@ module.exports = grammar({
         field('base_object', _base_object($, 'permissionsetextension'))),
       seq($.interface_keyword, field('object_name', $._identifier_or_quoted)),
     ),
+
+    // The base of an extension chosen by #if (_base_slot). The second takes no number.
+    preproc_conditional_base_object: $ => baseObjectGroup($, 'tableextension'),
+    _preproc_conditional_named_base: $ => baseObjectGroup($, 'permissionsetextension'),
 
     // --- With ID, no extends ---
 

@@ -413,7 +413,13 @@ FIELD_INVARIANTS = [
         types={'identifier', 'quoted_identifier', 'qualified_name'}, required=False),
     inv('profileextension_declaration', 'base_object', False, set(), 'FIXED',
         'a dotted profile base is one qualified_name node, a single name stays plain (item 70, as #36)',
-        types={'identifier', 'quoted_identifier', 'qualified_name'}),
+        types={'identifier', 'quoted_identifier', 'qualified_name', 'preproc_conditional_base_object'}),
+    inv('tableextension_declaration', 'base_object', False, set(), 'FIXED',
+        'one base: a name, a number, or a #if group holding one base per arm',
+        types={'identifier', 'quoted_identifier', 'qualified_name', 'integer', 'preproc_conditional_base_object'}),
+    inv('preproc_conditional_base_object', 'base_object', True, set(), 'FIXED',
+        'one base per arm',
+        types={'identifier', 'quoted_identifier', 'qualified_name', 'integer'}),
     # field_list is UNFIELDED (spec 4.1): its items, raw or inside an arm of
     # preproc_conditional_field_list_items, carry no field, so the group has no
     # item row. What the change pins is the hosts' `fields` field: optional on

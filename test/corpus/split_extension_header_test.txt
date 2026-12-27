@@ -1,0 +1,350 @@
+================================================================================
+Split extension header: only the base name in the branches
+================================================================================
+
+tableextension 50110 "E" extends
+#if A
+"T1"
+#else
+"T2"
+#endif
+{
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (tableextension_declaration
+    (tableextension_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (extends_keyword)
+    base_object: (preproc_conditional_base_object
+      (preproc_if
+        (preproc_open)
+        condition: (identifier))
+      base_object: (quoted_identifier)
+      (preproc_else)
+      base_object: (quoted_identifier)
+      (preproc_endif
+        (preproc_close)))))
+
+================================================================================
+Split extension header: base name in an #elif chain, one by number
+================================================================================
+
+tableextension 50110 "E" extends
+#if A
+"T1"
+#elif B
+50102
+#else
+"T2"
+#endif
+{
+    fields { field(50100; X; Integer) { } }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (tableextension_declaration
+    (tableextension_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (extends_keyword)
+    base_object: (preproc_conditional_base_object
+      (preproc_if
+        (preproc_open)
+        condition: (identifier))
+      base_object: (quoted_identifier)
+      (preproc_elif
+        condition: (identifier))
+      base_object: (integer)
+      (preproc_else)
+      base_object: (quoted_identifier)
+      (preproc_endif
+        (preproc_close)))
+    body: (declaration_body
+      (fields_section
+        (fields_keyword)
+        body: (fields_body
+          (field_declaration
+            (field_keyword)
+            id: (integer)
+            name: (identifier)
+            type: (type_specification
+              (basic_type))))))))
+
+================================================================================
+Split extension header: a permission set extension's base
+================================================================================
+
+permissionsetextension 50110 "E" extends
+#if A
+"P1"
+#else
+"P2"
+#endif
+{
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (permissionsetextension_declaration
+    (permissionsetextension_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (extends_keyword)
+    base_object: (preproc_conditional_base_object
+      (preproc_if
+        (preproc_open)
+        condition: (identifier))
+      base_object: (quoted_identifier)
+      (preproc_else)
+      base_object: (quoted_identifier)
+      (preproc_endif
+        (preproc_close)))))
+
+================================================================================
+Split extension header: a profile extension's base, one namespace-qualified
+================================================================================
+
+namespace My.Ns;
+
+page 50100 "My RC"
+{
+    PageType = RoleCenter;
+}
+
+profile "P1"
+{
+    Caption = 'One';
+    RoleCenter = "My RC";
+}
+
+profile "P2"
+{
+    Caption = 'Two';
+    RoleCenter = "My RC";
+}
+
+profileextension "E" extends
+#if A
+"P1"
+#else
+My.Ns."P2"
+#endif
+{
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (namespace_declaration
+    (namespace_keyword)
+    name: (namespace_name
+      (identifier)
+      (identifier)))
+  (page_declaration
+    (page_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (property
+        name: (property_name)
+        value: (identifier))))
+  (profile_declaration
+    (profile_keyword)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (property
+        name: (property_name)
+        value: (string_literal))
+      (property
+        name: (property_name)
+        value: (quoted_identifier))))
+  (profile_declaration
+    (profile_keyword)
+    object_name: (quoted_identifier)
+    body: (declaration_body
+      (property
+        name: (property_name)
+        value: (string_literal))
+      (property
+        name: (property_name)
+        value: (quoted_identifier))))
+  (profileextension_declaration
+    (profileextension_keyword)
+    object_name: (quoted_identifier)
+    (extends_keyword)
+    base_object: (preproc_conditional_base_object
+      (preproc_if
+        (preproc_open)
+        condition: (identifier))
+      base_object: (quoted_identifier)
+      (preproc_else)
+      base_object: (qualified_name
+        (identifier)
+        (identifier)
+        (quoted_identifier))
+      (preproc_endif
+        (preproc_close)))))
+
+================================================================================
+Split extension header: the whole header under #if A and again under #if not A
+================================================================================
+
+#if A
+tableextension 50110 "E" extends "T1"
+#endif
+#if not A
+tableextension 50110 "E" extends "T2"
+#endif
+{
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (preproc_split_declaration
+    (preproc_if
+      (preproc_open)
+      condition: (identifier))
+    (tableextension_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (extends_keyword)
+    base_object: (quoted_identifier)
+    (preproc_endif
+      (preproc_close))
+    (preproc_if
+      (preproc_open)
+      condition: (preproc_not_expression
+        (identifier)))
+    (tableextension_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (extends_keyword)
+    base_object: (quoted_identifier)
+    (preproc_endif
+      (preproc_close))))
+
+================================================================================
+Split extension header: three header groups, a body, an object after
+================================================================================
+
+#if A
+tableextension 50110 "E" extends "T1"
+#endif
+#if not A and B
+tableextension 50110 "E" extends "T2"
+#endif
+#if not A and not B
+tableextension 50111 "F" extends "T2"
+#endif
+{
+    fields { field(50100; X; Integer) { } }
+}
+codeunit 50100 "C" { }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (preproc_split_declaration
+    (preproc_if
+      (preproc_open)
+      condition: (identifier))
+    (tableextension_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (extends_keyword)
+    base_object: (quoted_identifier)
+    (preproc_endif
+      (preproc_close))
+    (preproc_if
+      (preproc_open)
+      condition: (preproc_and_expression
+        (preproc_not_expression
+          (identifier))
+        (identifier)))
+    (tableextension_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (extends_keyword)
+    base_object: (quoted_identifier)
+    (preproc_endif
+      (preproc_close))
+    (preproc_if
+      (preproc_open)
+      condition: (preproc_and_expression
+        (preproc_not_expression
+          (identifier))
+        (preproc_not_expression
+          (identifier))))
+    (tableextension_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (extends_keyword)
+    base_object: (quoted_identifier)
+    (preproc_endif
+      (preproc_close))
+    body: (declaration_body
+      (fields_section
+        (fields_keyword)
+        body: (fields_body
+          (field_declaration
+            (field_keyword)
+            id: (integer)
+            name: (identifier)
+            type: (type_specification
+              (basic_type)))))))
+  (codeunit_declaration
+    (codeunit_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)))
+
+================================================================================
+Split extension header: two codeunit header groups
+================================================================================
+
+#if A
+codeunit 50110 "E"
+#endif
+#if not A
+codeunit 50111 "F"
+#endif
+{
+    procedure P() begin end;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (preproc_split_declaration
+    (preproc_if
+      (preproc_open)
+      condition: (identifier))
+    (codeunit_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (preproc_endif
+      (preproc_close))
+    (preproc_if
+      (preproc_open)
+      condition: (preproc_not_expression
+        (identifier)))
+    (codeunit_keyword)
+    object_id: (integer)
+    object_name: (quoted_identifier)
+    (preproc_endif
+      (preproc_close))
+    body: (declaration_body
+      (procedure
+        (procedure_keyword)
+        name: (identifier)
+        body: (code_block
+          (begin_keyword)
+          (end_keyword))))))
+

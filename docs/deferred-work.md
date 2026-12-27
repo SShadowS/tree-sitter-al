@@ -4274,6 +4274,20 @@ in both arms of one `#if`/`#else`, parse (`tools/alc_probe/cases/split-dataitems
 and an `#elif` arm in the closing group; the oracle's `report_brace_owner` and `report_group_close` need the same. Not tried,
 so the state cost is unknown. **Owner:** unassigned.
 
+## 119. Extension headers split by `#if`: two neighbours of alsem's two spellings still ERROR
+
+**Established:** 2026-12-27 (alc 18.0.41 accepts both in every configuration, `--check` clean; `tree-sitter parse` gives
+ERROR/MISSING), probes in `tools/alc_probe/cases/split-extension-header-limits/`. The reported spellings parse
+(`tools/alc_probe/cases/split-extension-header/`, `test/corpus/split_extension_header_test.txt`).
+
+1. **Several base groups in a row** (`base_groups.al`: `extends #if A "T1" #endif #if not A "T2" #endif`): the base slot takes
+   one `preproc_conditional_base_object`.
+2. **The object name in the branches** (`name_group.al`: `tableextension 50110 #if A "E1" #else "E2" #endif extends "T1"`):
+   the name slot takes no group, in any object kind.
+
+**Fix shape:** a run of groups in `_base_slot`, a group in the `object_name` slot. Not tried, so the state cost is unknown.
+**Owner:** unassigned.
+
 ## Longer-lived proposals, tracked separately
 
 - [`python-bindings-modernization.md`](python-bindings-modernization.md) — the

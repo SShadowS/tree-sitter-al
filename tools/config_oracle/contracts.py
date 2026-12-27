@@ -499,6 +499,11 @@ register("preproc_conditional_implements", "branch-select", _LIST_RUN,
                 "preproc_conditional_implements:<children>": "strict-list"},
          # strictConditionalList('implements', field('interface', _identifier_or_quoted), ',').
          arm={"identifier", "quoted_identifier", "qualified_name", ",", "preproc_conditional_implements"})
+register("preproc_conditional_base_object", "branch-select", "tools.config_oracle.lowering.select.branch_select",
+         hosts={f"{k}_declaration:base_object": "single-slot" for k in (
+             "tableextension", "pageextension", "reportextension", "enumextension",
+             "permissionsetextension", "profileextension")},
+         arm={"identifier", "quoted_identifier", "qualified_name", "integer"})
 register("preproc_conditional_extends", "branch-select", _LIST_RUN,
          hosts={"interface_declaration:<children>": "strict-list",
                 "preproc_conditional_extends:<children>": "strict-list"},

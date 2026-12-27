@@ -202,6 +202,19 @@
       },
       "reason": "Arms are alternative runs of implementation values in one list; registry unsupported (milestone 3), classified here by hand."
     },
+    "preproc_conditional_base_object": {
+      "class": "branch-container",
+      "arm_boundary": "own-directives",
+      "hosts": {
+        "tableextension_declaration:base_object": "single-slot",
+        "pageextension_declaration:base_object": "single-slot",
+        "reportextension_declaration:base_object": "single-slot",
+        "enumextension_declaration:base_object": "single-slot",
+        "permissionsetextension_declaration:base_object": "single-slot",
+        "profileextension_declaration:base_object": "single-slot"
+      },
+      "reason": "Each arm is one alternative base object of an extension declaration; registry branch-select."
+    },
     "preproc_conditional_extends": {
       "class": "branch-container",
       "arm_boundary": "own-directives",

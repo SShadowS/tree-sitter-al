@@ -5255,6 +5255,10 @@
             "named": true
           },
           {
+            "type": "preproc_conditional_base_object",
+            "named": true
+          },
+          {
             "type": "qualified_name",
             "named": true
           },
@@ -10889,6 +10893,10 @@
             "named": true
           },
           {
+            "type": "preproc_conditional_base_object",
+            "named": true
+          },
+          {
             "type": "qualified_name",
             "named": true
           },
@@ -11287,6 +11295,10 @@
         "types": [
           {
             "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "preproc_conditional_base_object",
             "named": true
           },
           {
@@ -11902,6 +11914,56 @@
         },
         {
           "type": "string_literal",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "preproc_conditional_base_object",
+    "named": true,
+    "fields": {
+      "base_object": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "integer",
+            "named": true
+          },
+          {
+            "type": "qualified_name",
+            "named": true
+          },
+          {
+            "type": "quoted_identifier",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "preproc_elif",
+          "named": true
+        },
+        {
+          "type": "preproc_else",
+          "named": true
+        },
+        {
+          "type": "preproc_endif",
+          "named": true
+        },
+        {
+          "type": "preproc_if",
           "named": true
         }
       ]
@@ -23807,6 +23869,10 @@
             "named": true
           },
           {
+            "type": "preproc_conditional_base_object",
+            "named": true
+          },
+          {
             "type": "qualified_name",
             "named": true
           },
@@ -25702,6 +25768,10 @@
             "named": true
           },
           {
+            "type": "preproc_conditional_base_object",
+            "named": true
+          },
+          {
             "type": "qualified_name",
             "named": true
           },
@@ -26922,6 +26992,10 @@
           },
           {
             "type": "integer",
+            "named": true
+          },
+          {
+            "type": "preproc_conditional_base_object",
             "named": true
           },
           {
