@@ -5,6 +5,22 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/); the proj
 uses [Semantic Versioning](https://semver.org/) where the parse-tree shape is the
 public API — a change to node structure or field names is a **major** bump.
 
+## [Unreleased]
+
+- **`#if` around parts of an object header; readers of `object_id` / `object_name` must act.** Four legal shapes
+  gave an ERROR and now parse (`tools/alc_probe/cases/split-header-parts/`). **`object_id` and `object_name` can now
+  be missing as direct children of an object declaration**: a reader that looks only there gets no name, where it
+  used to get one arm's name and an ERROR node. Read an object's name in this order:
+  1. The declaration's `object_name`. If it is a `preproc_conditional_object_name`, the names are the `object_name`
+     fields of that node, one per arm; `object_id` is where it always was.
+  2. No `object_name` field: look for a `preproc_conditional_object_id_name` child. It holds one `object_id` and one
+     `object_name` per arm, in source order, each after its arm's `preproc_if`, `preproc_elif` or `preproc_else`.
+  3. A `preproc_split_declaration` holds whole headers, as before; now also when each arm has its own `{`.
+
+  An extension's base: `base_object` on the declaration as before (a name, a number or a
+  `preproc_conditional_base_object`), otherwise a `preproc_conditional_base_clause` child with one `extends_keyword`
+  and one `base_object` per arm. A reader that wants one name can take the first arm's.
+
 ## [5.4.0] — 2026-11-18
 
 Fixes GitHub issues #43 and #45.
