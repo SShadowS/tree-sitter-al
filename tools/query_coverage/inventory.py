@@ -86,6 +86,11 @@ def extract(language, tree, source: bytes) -> dict:
                 continue
             seen_object_ranges.add(key)
 
+            name_node = captures["object.name"][0]
+            group = name_node if name_node.type.startswith("preproc_conditional_object_") else None
+            if group:
+                name_node = group.child_by_field_name("object_name")
+
             if "object.id" in captures:
                 object_id = _text(captures["object.id"][0], source)
             else:
@@ -96,14 +101,16 @@ def extract(language, tree, source: bytes) -> dict:
                 # where object_id is `multiple: true, required: false` and
                 # not captured by the .scm for the reason above.
                 # child_by_field_name naturally returns None for both cases.
-                id_node = node.child_by_field_name("object_id")
+                # preproc_conditional_object_id_name holds the number itself.
+                id_node = node.child_by_field_name("object_id") or (
+                    group and group.child_by_field_name("object_id"))
                 object_id = _text(id_node, source) if id_node else None
 
             result["objects"].append(
                 {
                     "type": node.type,
                     "id": object_id,
-                    "name": _text(captures["object.name"][0], source),
+                    "name": _text(name_node, source),
                 }
             )
         elif "field" in captures:

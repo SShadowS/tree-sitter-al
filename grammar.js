@@ -664,12 +664,60 @@ function keyedRunConflicts($, p, value, { afterLeadEmpty = true } = {}) {
   ];
 }
 
+// One #if group whose every arm is `arm`.
+function armGroup($, arm) {
+  return seq(
+    $.preproc_if, arm,
+    repeat(seq($.preproc_elif, arm)),
+    optional(seq($.preproc_else, arm)),
+    $.preproc_endif,
+  );
+}
+
+// The name slot of an object declaration: `table 50100 #if A "T1" #else "T2" #endif {`.
+function nameSlot($) {
+  return field('object_name', choice($._identifier_or_quoted, $.preproc_conditional_object_name));
+}
+
+// Number and name, or a group of both: `table #if A 50100 "T1" #else 50101 "T2" #endif {`.
+function idNameSlot($) {
+  return choice(
+    seq(field('object_id', $.integer), nameSlot($)),
+    $.preproc_conditional_object_id_name,
+  );
+}
+
+// `extends <base>`, or a group of them: `#if A extends "T1" #else extends "T2" #endif {`.
+function extendsSlot($, keyword_name) {
+  return choice(
+    seq($.extends_keyword, _base_slot($, keyword_name)),
+    EXTENDS_BY_NUMBER.includes(keyword_name)
+      ? $.preproc_conditional_base_clause
+      : alias($._preproc_conditional_named_base_clause, $.preproc_conditional_base_clause),
+  );
+}
+function extendsBase($, keyword_name) {
+  return seq($.extends_keyword, field('base_object', _base_object($, keyword_name)));
+}
+
+// Every object header with a declaration_body, as one #if arm holds it whole.
+function objectHeaders($) {
+  const idName = [field('object_id', $.integer), field('object_name', $._identifier_or_quoted)];
+  return [
+    seq(choice($.codeunit_keyword, $.enum_keyword), ...idName, optional($.implements_clause)),
+    seq(choice($.table_keyword, $.page_keyword, $.report_keyword, $.query_keyword, $.xmlport_keyword, $.permissionset_keyword),
+      ...idName),
+    seq(choice($.tableextension_keyword, $.pageextension_keyword, $.reportextension_keyword, $.enumextension_keyword),
+      ...idName, extendsBase($, 'tableextension')),
+    seq($.permissionsetextension_keyword, ...idName, extendsBase($, 'permissionsetextension')),
+  ];
+}
+
 // Object declaration helper — with object ID
 function _object_with_id(keyword_name) {
   return $ => seq(
     $[keyword_name + '_keyword'],
-    field('object_id', $.integer),
-    field('object_name', $._identifier_or_quoted),
+    idNameSlot($),
     $._declaration_body_block
   );
 }
@@ -678,7 +726,7 @@ function _object_with_id(keyword_name) {
 function _object_without_id(keyword_name) {
   return $ => seq(
     $[keyword_name + '_keyword'],
-    field('object_name', $._identifier_or_quoted),
+    nameSlot($),
     $._declaration_body_block
   );
 }
@@ -728,15 +776,6 @@ function _base_slot($, keyword_name) {
       : alias($._preproc_conditional_named_base, $.preproc_conditional_base_object),
   ));
 }
-function baseObjectGroup($, keyword_name) {
-  const base = field('base_object', _base_object($, keyword_name));
-  return seq(
-    $.preproc_if, base,
-    repeat(seq($.preproc_elif, base)),
-    optional(seq($.preproc_else, base)),
-    $.preproc_endif,
-  );
-}
 
 // The `#if` group of a preproc_split_declaration, each arm one `header`:
 // #if A header #elif B header #else header #endif, or #else #if ... #endif #endif.
@@ -782,10 +821,8 @@ function datasetElement($) {
 function _extension_with_id(keyword_name) {
   return $ => seq(
     $[keyword_name + '_keyword'],
-    field('object_id', $.integer),
-    field('object_name', $._identifier_or_quoted),
-    $.extends_keyword,
-    _base_slot($, keyword_name),
+    idNameSlot($),
+    extendsSlot($, keyword_name),
     $._declaration_body_block
   );
 }
@@ -794,11 +831,10 @@ function _extension_with_id(keyword_name) {
 function _extension_without_id(keyword_name) {
   return $ => seq(
     $[keyword_name + '_keyword'],
-    field('object_name', $._identifier_or_quoted),
-    $.extends_keyword,
+    nameSlot($),
     // profileextension only. Qualified base as #36 (item 70: alc accepts
     // `extends Contoso.Sales."BASE PROF"`, tools/alc_probe/cases/item70-profileextension/).
-    _base_slot($, keyword_name),
+    extendsSlot($, keyword_name),
     $._declaration_body_block
   );
 }
@@ -1662,28 +1698,29 @@ module.exports = grammar({
     preproc_split_declaration: $ => prec(25, choice(
       seq(repeat1(splitHeaders($, $._object_header)), $._declaration_body_block),
       prec.dynamic(1, seq(repeat1(splitHeaders($, $._interface_header)), $._interface_body_block)),
+      // Each arm opens the body: #if A header1 { #else header2 { #endif body }
+      seq(armGroup($, $._object_header_open), optional(field('body', $.declaration_body)), '}'),
     )),
 
     // Object header without body (used in preproc split declarations)
     _object_header: $ => choice(
-      seq($.codeunit_keyword, field('object_id', $.integer), field('object_name', $._identifier_or_quoted), optional($.implements_clause)),
-      seq($.enum_keyword, field('object_id', $.integer), field('object_name', $._identifier_or_quoted), optional($.implements_clause)),
-      seq(choice($.table_keyword, $.page_keyword, $.report_keyword, $.query_keyword, $.xmlport_keyword, $.permissionset_keyword),
-        field('object_id', $.integer), field('object_name', $._identifier_or_quoted)),
-      seq(choice($.tableextension_keyword, $.pageextension_keyword, $.reportextension_keyword, $.enumextension_keyword),
-        field('object_id', $.integer), field('object_name', $._identifier_or_quoted), $.extends_keyword,
-        field('base_object', _base_object($, 'tableextension'))),
-      seq($.permissionsetextension_keyword,
-        field('object_id', $.integer), field('object_name', $._identifier_or_quoted), $.extends_keyword,
-        field('base_object', _base_object($, 'permissionsetextension'))),
+      ...objectHeaders($),
       // preproc_split_declaration's own precedence, or its all-interface reading wins statically
       // and `#if X interface A #else codeunit 1 B #endif { }` ERRORs.
       prec(25, $._interface_header),
     ),
+    // A header with its `{`. A rule of its own: written into each arm it costs 650 states more.
+    _object_header_open: $ => seq(choice(...objectHeaders($)), '{'),
+
+    // Parts of one object's header in #if arms (nameSlot, idNameSlot, extendsSlot).
+    preproc_conditional_object_name: $ => armGroup($, field('object_name', $._identifier_or_quoted)),
+    preproc_conditional_object_id_name: $ => armGroup($, seq(field('object_id', $.integer), field('object_name', $._identifier_or_quoted))),
+    preproc_conditional_base_clause: $ => armGroup($, extendsBase($, 'tableextension')),
+    _preproc_conditional_named_base_clause: $ => armGroup($, extendsBase($, 'permissionsetextension')),
 
     // The base of an extension chosen by #if (_base_slot). The second takes no number.
-    preproc_conditional_base_object: $ => baseObjectGroup($, 'tableextension'),
-    _preproc_conditional_named_base: $ => baseObjectGroup($, 'permissionsetextension'),
+    preproc_conditional_base_object: $ => armGroup($, field('base_object', _base_object($, 'tableextension'))),
+    _preproc_conditional_named_base: $ => armGroup($, field('base_object', _base_object($, 'permissionsetextension'))),
 
     // --- With ID, no extends ---
 
@@ -1696,8 +1733,7 @@ module.exports = grammar({
     // `{ }` emits NO body node. Consumers must tolerate the missing node.
     page_declaration: $ => seq(
       $.page_keyword,
-      field('object_id', $.integer),
-      field('object_name', $._identifier_or_quoted),
+      idNameSlot($),
       $._declaration_body_block
     ),
     declaration_body: $ => repeat1($._body_element),
@@ -1710,16 +1746,14 @@ module.exports = grammar({
 
     codeunit_declaration: $ => seq(
       $.codeunit_keyword,
-      field('object_id', $.integer),
-      field('object_name', $._identifier_or_quoted),
+      idNameSlot($),
       optional($.implements_clause),
       $._declaration_body_block
     ),
 
     enum_declaration: $ => seq(
       $.enum_keyword,
-      field('object_id', $.integer),
-      field('object_name', $._identifier_or_quoted),
+      idNameSlot($),
       optional($.implements_clause),
       $._declaration_body_block
     ),
@@ -1736,7 +1770,7 @@ module.exports = grammar({
 
     controladdin_declaration: $ => seq(
       $.controladdin_keyword,
-      field('object_name', $._identifier_or_quoted),
+      nameSlot($),
       '{',
       optional(field('body', $.controladdin_body)),
       '}'
@@ -1770,7 +1804,7 @@ module.exports = grammar({
     // Shared by interface_declaration and a header torn across #if arms (issue #46).
     _interface_header: $ => seq(
       $.interface_keyword,
-      field('object_name', $._identifier_or_quoted),
+      nameSlot($),
       optional(seq(
         $.extends_keyword,
         // B7b-1 strict list (issue #43): parents are a comma list that accepts #if groups at any
@@ -1802,7 +1836,7 @@ module.exports = grammar({
 
     pagecustomization_declaration: $ => seq(
       $.pagecustomization_keyword,
-      field('object_name', $._identifier_or_quoted),
+      nameSlot($),
       $.customizes_keyword,
       field('target_page', $._identifier_or_quoted),
       $._declaration_body_block

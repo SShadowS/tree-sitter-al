@@ -4280,19 +4280,22 @@ in both arms of one `#if`/`#else`, parse (`tools/alc_probe/cases/split-dataitems
 and an `#elif` arm in the closing group; the oracle's `report_brace_owner` and `report_group_close` need the same. Not tried,
 so the state cost is unknown. **Owner:** unassigned.
 
-## 119. Extension headers split by `#if`: two neighbours of alsem's two spellings still ERROR
+## 119. Object headers split by `#if`: the neighbours of alsem's spellings that still ERROR
 
-**Established:** 2026-12-27 (alc 18.0.41 accepts both in every configuration, `--check` clean; `tree-sitter parse` gives
-ERROR/MISSING), probes in `tools/alc_probe/cases/split-extension-header-limits/`. The reported spellings parse
-(`tools/alc_probe/cases/split-extension-header/`, `test/corpus/split_extension_header_test.txt`).
+**Established:** 2026-12-27 (alc 18.0.41 accepts each in every configuration, `--check` clean; `tree-sitter parse` gives
+ERROR/MISSING), probes in `tools/alc_probe/cases/split-extension-header-limits/` and `split-header-parts-limits/`. The
+reported spellings parse (`split-extension-header/`, `split-header-parts/`, `test/corpus/split_extension_header_test.txt`,
+`split_header_parts_test.txt`): whole headers, with or without the `{`; the name; number and name; `extends` and the base;
+the base alone.
 
-1. **Several base groups in a row** (`base_groups.al`: `extends #if A "T1" #endif #if not A "T2" #endif`): the base slot takes
-   one `preproc_conditional_base_object`.
-2. **The object name in the branches** (`name_group.al`: `tableextension 50110 #if A "E1" #else "E2" #endif extends "T1"`):
-   the name slot takes no group, in any object kind.
+1. **Several groups in a row for one part** (`base_groups.al`, `name_twice.al`, `open_twice.al`): each part slot takes one
+   group. Only whole headers without the `{` may repeat.
+2. **The opening brace in the arms of an interface header** (`open_interface.al`): `_object_header_open` has the headers
+   with a `declaration_body` only; an interface's body is another rule.
+3. **Other cuts of the header** (`id_only.al`: only the number; `name_extends.al`: name, `extends` and base): no rule.
 
-**Fix shape:** a run of groups in `_base_slot`, a group in the `object_name` slot. Not tried, so the state cost is unknown.
-**Owner:** unassigned.
+**Fix shape:** a run of groups per slot, an interface twin of the open form, one more group rule per cut. Not tried, so the
+state cost is unknown. No production site is known for any of them. **Owner:** unassigned.
 
 ## Longer-lived proposals, tracked separately
 

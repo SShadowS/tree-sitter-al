@@ -42,6 +42,11 @@
 ; child_by_field_name, which returns None exactly when a branch omits it.
 (preproc_split_declaration object_name: (_) @object.name) @object
 
+; The name, or number and name, in #if arms: the group is captured and extract()
+; reads its first branch, as for preproc_split_declaration.
+(_ object_name: (preproc_conditional_object_name object_name: (_)) @object.name) @object
+(_ (preproc_conditional_object_id_name object_name: (_)) @object.name) @object
+
 ; --- properties --------------------------------------------------------------
 (property name: (property_name) @property.name value: (_) @property.value) @property
 

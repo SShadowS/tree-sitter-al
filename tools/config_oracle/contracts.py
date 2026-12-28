@@ -508,6 +508,30 @@ register("preproc_conditional_base_object", "branch-select", "tools.config_oracl
              "tableextension", "pageextension", "reportextension", "enumextension",
              "permissionsetextension", "profileextension")},
          arm={"identifier", "quoted_identifier", "qualified_name", "integer"})
+register("preproc_conditional_object_name", "branch-select", "tools.config_oracle.lowering.select.branch_select",
+         hosts={f"{h}:object_name": "single-slot" for h in (
+             "codeunit_declaration", "controladdin_declaration", "entitlement_declaration",
+             "enum_declaration", "enumextension_declaration", "interface_declaration",
+             "page_declaration", "pagecustomization_declaration", "pageextension_declaration",
+             "permissionset_declaration", "permissionsetextension_declaration", "preproc_split_declaration",
+             "profile_declaration", "profileextension_declaration", "query_declaration",
+             "report_declaration", "reportextension_declaration", "table_declaration",
+             "tableextension_declaration", "xmlport_declaration")},
+         arm={"identifier", "quoted_identifier"})
+# Each arm is a run of header parts that splices into the declaration with its own fields.
+register("preproc_conditional_object_id_name", "branch-select", "tools.config_oracle.lowering.select.branch_select",
+         hosts={f"{h}:<children>": "splice-repeat" for h in (
+             "codeunit_declaration", "enum_declaration", "enumextension_declaration",
+             "page_declaration", "pageextension_declaration", "permissionset_declaration",
+             "permissionsetextension_declaration", "query_declaration", "report_declaration",
+             "reportextension_declaration", "table_declaration", "tableextension_declaration",
+             "xmlport_declaration")},
+         arm={"integer", "identifier", "quoted_identifier"})
+register("preproc_conditional_base_clause", "branch-select", "tools.config_oracle.lowering.select.branch_select",
+         hosts={f"{h}:<children>": "splice-repeat" for h in (
+             "enumextension_declaration", "pageextension_declaration", "permissionsetextension_declaration",
+             "profileextension_declaration", "reportextension_declaration", "tableextension_declaration")},
+         arm={"extends_keyword", "identifier", "quoted_identifier", "qualified_name", "integer"})
 register("preproc_conditional_extends", "branch-select", _LIST_RUN,
          hosts={"interface_declaration:<children>": "strict-list",
                 "preproc_split_declaration:<children>": "strict-list",

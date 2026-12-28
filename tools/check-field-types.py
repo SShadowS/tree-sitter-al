@@ -423,6 +423,12 @@ FIELD_INVARIANTS = [
     inv('tableextension_declaration', 'base_object', False, set(), 'FIXED',
         'one base: a name, a number, or a #if group holding one base per arm',
         types={'identifier', 'quoted_identifier', 'qualified_name', 'integer', 'preproc_conditional_base_object'}),
+    *[inv(d, 'object_name', False, set(), 'FIXED',
+          'one name, or a #if group holding one name per arm',
+          types={'identifier', 'quoted_identifier', 'preproc_conditional_object_name'})
+      for d in ('table_declaration', 'tableextension_declaration', 'interface_declaration')],
+    inv('preproc_conditional_object_name', 'object_name', True, set(), 'FIXED',
+        'one name per arm', types={'identifier', 'quoted_identifier'}, required=True),
     inv('preproc_conditional_base_object', 'base_object', True, set(), 'FIXED',
         'one base per arm',
         types={'identifier', 'quoted_identifier', 'qualified_name', 'integer'}),

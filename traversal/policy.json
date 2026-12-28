@@ -216,6 +216,66 @@
       },
       "reason": "Each arm is one alternative base object of an extension declaration; registry branch-select."
     },
+    "preproc_conditional_base_clause": {
+      "class": "branch-container",
+      "arm_boundary": "own-directives",
+      "hosts": {
+        "enumextension_declaration:<children>": "splice-repeat",
+        "pageextension_declaration:<children>": "splice-repeat",
+        "permissionsetextension_declaration:<children>": "splice-repeat",
+        "profileextension_declaration:<children>": "splice-repeat",
+        "reportextension_declaration:<children>": "splice-repeat",
+        "tableextension_declaration:<children>": "splice-repeat"
+      },
+      "reason": "Each arm is one alternative extends clause of an extension declaration; registry branch-select."
+    },
+    "preproc_conditional_object_id_name": {
+      "class": "branch-container",
+      "arm_boundary": "own-directives",
+      "hosts": {
+        "codeunit_declaration:<children>": "splice-repeat",
+        "enum_declaration:<children>": "splice-repeat",
+        "enumextension_declaration:<children>": "splice-repeat",
+        "page_declaration:<children>": "splice-repeat",
+        "pageextension_declaration:<children>": "splice-repeat",
+        "permissionset_declaration:<children>": "splice-repeat",
+        "permissionsetextension_declaration:<children>": "splice-repeat",
+        "query_declaration:<children>": "splice-repeat",
+        "report_declaration:<children>": "splice-repeat",
+        "reportextension_declaration:<children>": "splice-repeat",
+        "table_declaration:<children>": "splice-repeat",
+        "tableextension_declaration:<children>": "splice-repeat",
+        "xmlport_declaration:<children>": "splice-repeat"
+      },
+      "reason": "Each arm is one alternative number and name of an object declaration; registry branch-select."
+    },
+    "preproc_conditional_object_name": {
+      "class": "branch-container",
+      "arm_boundary": "own-directives",
+      "hosts": {
+        "codeunit_declaration:object_name": "single-slot",
+        "controladdin_declaration:object_name": "single-slot",
+        "entitlement_declaration:object_name": "single-slot",
+        "enum_declaration:object_name": "single-slot",
+        "enumextension_declaration:object_name": "single-slot",
+        "interface_declaration:object_name": "single-slot",
+        "page_declaration:object_name": "single-slot",
+        "pagecustomization_declaration:object_name": "single-slot",
+        "pageextension_declaration:object_name": "single-slot",
+        "permissionset_declaration:object_name": "single-slot",
+        "permissionsetextension_declaration:object_name": "single-slot",
+        "preproc_split_declaration:object_name": "single-slot",
+        "profile_declaration:object_name": "single-slot",
+        "profileextension_declaration:object_name": "single-slot",
+        "query_declaration:object_name": "single-slot",
+        "report_declaration:object_name": "single-slot",
+        "reportextension_declaration:object_name": "single-slot",
+        "table_declaration:object_name": "single-slot",
+        "tableextension_declaration:object_name": "single-slot",
+        "xmlport_declaration:object_name": "single-slot"
+      },
+      "reason": "Each arm is one alternative name of an object declaration; registry branch-select."
+    },
     "preproc_conditional_extends": {
       "class": "branch-container",
       "arm_boundary": "own-directives",
